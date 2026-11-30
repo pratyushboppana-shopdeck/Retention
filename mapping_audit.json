@@ -1,14 +1,14 @@
 {
- "generatedAt": "2026-11-29T03:23:20+00:00",
+ "generatedAt": "2026-11-30T03:23:40+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "MEHUL BHAGAT",
    "email": "mehul.b@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 90,
+   "tasks": 85,
    "sellers": 6,
-   "last_task": "2026-11-28",
+   "last_task": "2026-11-29",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
