@@ -312,10 +312,17 @@
    "active": true
   },
   {
-   "gc": "sandip kumartripathy",
+   "gc": "Raj Anil Nistane",
    "gm": "Vipin gautam",
    "cl": "Jivraj K",
    "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "sandip kumartripathy",
+   "gm": "Vipin gautam",
+   "cl": "Jivraj K",
+   "role": "",
    "active": true
   },
   {
@@ -368,10 +375,10 @@
    "active": true
   },
   {
-   "gc": "Saiprasad Chandru Shet",
-   "gm": "Aastha Jha",
+   "gc": "Jitu Raj",
+   "gm": "Aashirbad Sabat",
    "cl": "Pratiksha Y",
-   "role": "Core GC",
+   "role": "1-5K GL",
    "active": true
   },
   {
@@ -403,38 +410,10 @@
    "active": true
   },
   {
-   "gc": "Devesh Tripathi",
-   "gm": "Aastha Jha",
+   "gc": "Saiprasad Chandru Shet",
+   "gm": "Aitesam Khan",
    "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "harsh pratapsingh",
-   "gm": "Aastha Jha",
-   "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "himank dhamaniya",
-   "gm": "Aastha Jha",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": true
-  },
-  {
-   "gc": "Jitu Raj",
-   "gm": "Aastha Jha",
-   "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "Raj Anil Nistane",
-   "gm": "Aastha Jha",
-   "cl": "Pratiksha Y",
-   "role": "",
+   "role": "Core GC",
    "active": true
   },
   {
@@ -477,6 +456,13 @@
    "gm": "Aitesam Khan",
    "cl": "Pratiksha Y",
    "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "himank dhamaniya",
+   "gm": "Aitesam Khan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
    "active": true
   },
   {
@@ -547,13 +533,6 @@
    "gm": "Anshika Satpathy",
    "cl": "Pratiksha Y",
    "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "Abhisehk Verma",
-   "gm": "Anshika Satpathy",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
    "active": true
   },
   {
@@ -666,6 +645,13 @@
    "gm": "Vatsal Sharma",
    "cl": "Pratiksha Y",
    "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Abhisehk Verma",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
    "active": true
   },
   {
@@ -886,6 +872,13 @@
    "active": true
   },
   {
+   "gc": "Devesh Tripathi",
+   "gm": "Satyaveer Kumar",
+   "cl": "Roopesh B",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
    "gc": "Kiran",
    "gm": "Shubham Goyal",
    "cl": "Roopesh B",
@@ -974,6 +967,13 @@
    "gm": "Umesh Sahu",
    "cl": "Roopesh B",
    "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "harsh pratapsingh",
+   "gm": "Umesh Sahu",
+   "cl": "Roopesh B",
+   "role": "1-5K GL",
    "active": true
   },
   {

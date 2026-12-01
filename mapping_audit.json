@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-01T03:23:43+00:00",
+ "generatedAt": "2026-12-01T20:52:31+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "MEHUL BHAGAT",
    "email": "mehul.b@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 85,
+   "tasks": 77,
    "sellers": 6,
    "last_task": "2026-11-30",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
@@ -33,9 +33,9 @@
    "name": "Amrit Raj",
    "email": "amrit.raj@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 8,
+   "tasks": 7,
    "sellers": 3,
-   "last_task": "2026-11-28",
+   "last_task": "2026-12-01",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
@@ -51,7 +51,7 @@
    "name": "Harmin Shah",
    "email": "harmin@blitzscale.co",
    "role": "admin,finance-manager,super-admin,growth-consultant",
-   "tasks": 15,
+   "tasks": 11,
    "sellers": 1,
    "last_task": "2026-12-01",
    "issue": "Not counted in any tab"
