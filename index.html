@@ -3355,20 +3355,28 @@ function renderGcgm(){
   const gcAgg=renderRank(gcSource,'gcRows','gcDetail','gc',document.getElementById('gcSel'));
   const gmAgg=renderRank(gmSource,'gmRows','gmDetail','gm',document.getElementById('gmSel'),{clCol:true});
 
-  const banner=(id,rowsId,source,noun)=>{
+  // The denominator is the people with a go-live in the SELECTED weeks -- what the table is
+  // actually ranking -- not everyone who has ever sat under this CL. Counting the latter read
+  // as "2 of 44 GCs (42 below the 5 go-live cut)" when only 12 of those 44 had a W46 go-live
+  // at all: 10 were under the cut, the other 32 simply had none. aggRole's key count is already
+  // that population, so renderRank hands it back as n_people.
+  const banner=(id,rowsId,source,noun,agg)=>{
     const ban=document.getElementById(id);
     if(!clPick){ ban.style.display='none'; ban.innerHTML=''; return; }
-    const n=new Set(source.map(r=>r[1])).size;
+    const live=(agg&&agg.n_people)||0;
+    const ever=new Set(source.map(r=>r[1])).size;
     const shown=document.querySelectorAll('#'+rowsId+' tr:not(.ovr)').length;
-    const hid=n-shown;
-    ban.innerHTML=`Showing <b>${shown}</b> of <b>${n}</b> ${noun}${n===1?'':'s'} under <b>${esc(clPick)}</b>`+
+    const hid=Math.max(0,live-shown), none=Math.max(0,ever-live);
+    const wks=gcgmSel.weeks.size===1?'week':'weeks';
+    ban.innerHTML=`Showing <b>${shown}</b> of <b>${live}</b> ${noun}${live===1?'':'s'} with a go-live in the selected ${wks} under <b>${esc(clPick)}</b>`+
       (hid>0?` <span style="color:var(--muted)">(${hid} below the 5 go-live cut)</span>`:'')+
+      (none>0?` <span style="color:var(--muted)" title="under ${esc(clPick)} in the roster, but no go-live in the selected ${wks}">· ${none} with no go-live</span>`:'')+
       `<button type="button" data-clclear="1">Clear CL ✕</button>`;
     ban.style.display='flex';
     ban.querySelector('[data-clclear]').addEventListener('click',e=>{e.stopPropagation(); gcgmPick('cl','All');});
   };
-  banner('gcClBanner','gcRows',gcSource,'GC');
-  banner('gmClBanner','gmRows',gmSource,'GM');
+  banner('gcClBanner','gcRows',gcSource,'GC',gcAgg);
+  banner('gmClBanner','gmRows',gmSource,'GM',gmAgg);
 
   // the collapsible override under the CL table
   const tog=document.getElementById('clShowAll');

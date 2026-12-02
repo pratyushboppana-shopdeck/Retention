@@ -27,9 +27,25 @@ BIDX = {b: i for i, b in enumerate(BUCKETS)}
 # qualified), which is why the dashboard had to omit October entirely. Every month
 # label groups the ISO weeks whose Monday falls in it, so Oct 25 = W41..W44.
 CURVE_SQL = r"""
-WITH golive AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+golive AS (
   SELECT seller_id, MIN(start_date) AS golive_date, FORMAT_DATE('%G-W%V', MIN(start_date)) AS golive_iso_week
   FROM nushop.gc_view_3 WHERE marketing_spend > 1000 AND team_mapping = 'HIT'
+    AND seller_id NOT IN (SELECT seller_id FROM late_ramp)
   GROUP BY seller_id
   HAVING MIN(start_date) >= DATE '2025-10-06'
      AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)
@@ -64,9 +80,25 @@ GROUP BY c.golive_iso_week, c.golives, c.weeks_elapsed ORDER BY c.golive_iso_wee
 """
 
 DIAG_SQL = r"""
-WITH golive AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+golive AS (
   SELECT seller_id, MIN(start_date) AS golive_date, FORMAT_DATE('%G-W%V', MIN(start_date)) AS gw
   FROM nushop.gc_view_3 WHERE marketing_spend > 1000 AND team_mapping='HIT'
+    AND seller_id NOT IN (SELECT seller_id FROM late_ramp)
   GROUP BY seller_id
   HAVING MIN(start_date) >= DATE '2025-10-06'
      AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)
@@ -309,6 +341,20 @@ def parse_diag(csv_text):
 # aggregated per (go-live ISO week, role, person). Feeds the "GC & GM retention" tab.
 GCGM_SQL = r"""
 WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
 total_spend AS (
   SELECT seller_id, DATE(date) spend_date, spend/1.18 spend FROM `nushop.marketing_spends`
     WHERE DATE(date) >= DATE_SUB(CURRENT_DATE(),INTERVAL 9000 DAY) AND DATE(date) <= DATE_SUB(CURRENT_DATE(),INTERVAL 2 DAY) AND marketing_channel!='whatsapp'
@@ -335,7 +381,7 @@ resolved AS (SELECT k.evt_key, k.role, COALESCE(b.person_id, IF(b.evt_key IS NUL
   LEFT JOIN b USING(evt_key,role) LEFT JOIN b_held bh USING(evt_key,role) LEFT JOIN a USING(evt_key,role)),
 gl AS (SELECT s.seller_id, gc.person_id golive_gc_id, gm.person_id golive_gm_id FROM sellers s
   LEFT JOIN resolved gc ON gc.evt_key=s.seller_id AND gc.role='GC' LEFT JOIN resolved gm ON gm.evt_key=s.seller_id AND gm.role='GM'),
-mygl AS (SELECT seller_id, MIN(start_date) gd, FORMAT_DATE('%G-W%V',MIN(start_date)) gw FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1 HAVING MIN(start_date)>=DATE '2025-12-29'),  -- 2026-W01 starts 29 Dec
+mygl AS (SELECT seller_id, MIN(start_date) gd, FORMAT_DATE('%G-W%V',MIN(start_date)) gw FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1 HAVING MIN(start_date)>=DATE '2025-12-29'),  -- 2026-W01 starts 29 Dec
 wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=1,v.marketing_spend,0)) s1, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=2,v.marketing_spend,0)) s2,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=3,v.marketing_spend,0)) s3, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=4,v.marketing_spend,0)) s4,
@@ -371,6 +417,20 @@ def parse_gcgm(csv_text):
 # last 3 months of go-lives. Feeds the GC/GM tab's seller drill-down.
 GCGMS_SQL = r"""
 WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
 total_spend AS (
   SELECT seller_id, DATE(date) spend_date, spend/1.18 spend FROM `nushop.marketing_spends`
     WHERE DATE(date) >= DATE_SUB(CURRENT_DATE(),INTERVAL 9000 DAY) AND DATE(date) <= DATE_SUB(CURRENT_DATE(),INTERVAL 2 DAY) AND marketing_channel!='whatsapp'
@@ -397,7 +457,7 @@ resolved AS (SELECT k.evt_key, k.role, COALESCE(b.person_id, IF(b.evt_key IS NUL
   LEFT JOIN b USING(evt_key,role) LEFT JOIN b_held bh USING(evt_key,role) LEFT JOIN a USING(evt_key,role)),
 gl AS (SELECT s.seller_id, gc.person_id golive_gc_id, gm.person_id golive_gm_id FROM sellers s
   LEFT JOIN resolved gc ON gc.evt_key=s.seller_id AND gc.role='GC' LEFT JOIN resolved gm ON gm.evt_key=s.seller_id AND gm.role='GM'),
-mygl AS (SELECT seller_id, MIN(start_date) gd FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1
+mygl AS (SELECT seller_id, MIN(start_date) gd FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING DATE_TRUNC(MIN(start_date),ISOWEEK) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(),INTERVAL 3 MONTH),ISOWEEK)),
 tasks AS (
   SELECT DISTINCT t.id, t.seller_id, t.type, t.sub_type, t.status, DATE(t.created_at,'Asia/Kolkata') cdate,
@@ -637,9 +697,24 @@ def parse_unassign(csv_text):
 # Actual underlying metrics per go-live ISO week (RTO rate, spend/GMV) — the two
 # "actual metric" rows under the reason matrix. These are NOT % of go-lives.
 WEEKACT_SQL = r"""
-WITH golive AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+golive AS (
   SELECT seller_id, MIN(start_date) gd, FORMAT_DATE('%G-W%V', MIN(start_date)) gw
-  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1
+  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING MIN(start_date) >= DATE '2025-10-06'),
 gdate AS (SELECT gw, MIN(gd) gd FROM golive GROUP BY 1),
 sw AS (
@@ -1329,9 +1404,25 @@ def parse_stuck(csv_text):
 # GC/GM are the seller's CURRENT mapping, per the owner -- not the POC who
 # actually ran the call.
 PRELIVE_SQL = r"""
-WITH glw AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+glw AS (
   SELECT seller_id, MIN(start_date) gwk
   FROM nushop.gc_view_3 WHERE marketing_spend > 1000 AND team_mapping='HIT'
+    AND seller_id NOT IN (SELECT seller_id FROM late_ramp)
   GROUP BY 1 HAVING MIN(start_date) >= DATE_SUB(CURRENT_DATE('Asia/Kolkata'), INTERVAL 62 DAY)
 ),
 ds AS (
@@ -1547,9 +1638,25 @@ def parse_moves(csv_text):
 # days come from the same daily source the GC & GM queries use: marketing_spends (net of GST) through
 # D-2, live Google / Meta insights for D-1. Today's partial day is left out. dd = day of W3, 0 = Monday.
 W3DAILY_SQL = r"""
-WITH golive AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+golive AS (
   SELECT seller_id, MIN(start_date) golive_date, FORMAT_DATE('%G-W%V', MIN(start_date)) gw
   FROM nushop.gc_view_3 WHERE marketing_spend > 1000 AND team_mapping='HIT'
+    AND seller_id NOT IN (SELECT seller_id FROM late_ramp)
   GROUP BY seller_id
   HAVING MIN(start_date) >= DATE_SUB(CURRENT_DATE(), INTERVAL 150 DAY)
      AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)
@@ -1626,14 +1733,29 @@ def prelive_by_golive(pl, gcgms):
 # calls / orders / Meta spend 140 days).
 SUMMARY_WEEKS = 18
 SUMMARY_TASKS_SQL = r"""
-WITH core AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+core AS (
   -- card 12101 reads csv_upload.core_gc_mapping; core GCs only (team_mapping = core_gc)
   SELECT DISTINCT COALESCE(NULLIF(TRIM(m.user_id),''), u._id) uid
   FROM csv_upload.core_gc_mapping m LEFT JOIN nushop.users u ON LOWER(TRIM(u.email))=LOWER(TRIM(m.core_gc_email_id))
   WHERE LOWER(m.team_mapping)='core_gc'),
 gl0 AS (
   SELECT seller_id, MIN(start_date) gl, DATE_TRUNC(MIN(start_date),ISOWEEK) gd, FORMAT_DATE('%G-W%V', MIN(start_date)) gw
-  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1
+  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING MIN(start_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 18 WEEK), ISOWEEK) AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)),
 -- GC on the go-live date from analytics.seller_poc_timeline
 gcat AS (
@@ -1784,14 +1906,29 @@ FROM lg GROUP BY gw, m ORDER BY gw, m
 """
 
 SUMMARY_CALLS_SQL = r"""
-WITH core AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+core AS (
   -- card 12101 reads csv_upload.core_gc_mapping; core GCs only (team_mapping = core_gc)
   SELECT DISTINCT COALESCE(NULLIF(TRIM(m.user_id),''), u._id) uid
   FROM csv_upload.core_gc_mapping m LEFT JOIN nushop.users u ON LOWER(TRIM(u.email))=LOWER(TRIM(m.core_gc_email_id))
   WHERE LOWER(m.team_mapping)='core_gc'),
 gl0 AS (
   SELECT seller_id, MIN(start_date) gl, DATE_TRUNC(MIN(start_date),ISOWEEK) gd, FORMAT_DATE('%G-W%V', MIN(start_date)) gw
-  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1
+  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING MIN(start_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 18 WEEK), ISOWEEK) AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)),
 -- GC on the go-live date from analytics.seller_poc_timeline
 gcat AS (
@@ -1874,14 +2011,29 @@ FROM lg GROUP BY gw, m ORDER BY gw, m
 """
 
 SUMMARY_PERF_SQL = r"""
-WITH core AS (
+WITH
+-- Late ramp. A seller already spending on HIT long before their first >Rs1000 week never
+-- "went live" that week; they just crossed a line. Measured 2026-W36..W49: 3,328 of 3,349
+-- go-lives cleared Rs1000 within one ISO week of their first Rs100 week, 21 took two to four,
+-- and 8 took longer. Those 8 land in a cohort months after they started, and -- because the
+-- GC/GM cutoff below is the first Rs100 DAY, not the Rs1000 week -- they are credited to
+-- whoever held them back then. Example: ZUNASIKA (699c16f724d180a241b2e5a3), a seller since
+-- Feb 2026 spending Rs50-850 a week from June, first Rs1000 week 2026-W45, GM attributed to
+-- the Mar-2026 holder though the account moved on in Sep. Four ISO weeks is the cut: it keeps
+-- every plausible slow first month and drops only the 8.
+late_ramp AS (
+  SELECT seller_id FROM nushop.gc_view_3 WHERE team_mapping='HIT' GROUP BY 1
+  HAVING DATE_DIFF(MIN(IF(marketing_spend>1000,start_date,NULL)),
+                   MIN(IF(marketing_spend>=100,start_date,NULL)), ISOWEEK) > 4
+),
+core AS (
   -- card 12101 reads csv_upload.core_gc_mapping; core GCs only (team_mapping = core_gc)
   SELECT DISTINCT COALESCE(NULLIF(TRIM(m.user_id),''), u._id) uid
   FROM csv_upload.core_gc_mapping m LEFT JOIN nushop.users u ON LOWER(TRIM(u.email))=LOWER(TRIM(m.core_gc_email_id))
   WHERE LOWER(m.team_mapping)='core_gc'),
 gl0 AS (
   SELECT seller_id, MIN(start_date) gl, DATE_TRUNC(MIN(start_date),ISOWEEK) gd, FORMAT_DATE('%G-W%V', MIN(start_date)) gw
-  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' GROUP BY 1
+  FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING MIN(start_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 18 WEEK), ISOWEEK) AND DATE_TRUNC(MIN(start_date),ISOWEEK) < DATE_TRUNC(CURRENT_DATE(),ISOWEEK)),
 -- GC on the go-live date from analytics.seller_poc_timeline
 gcat AS (
