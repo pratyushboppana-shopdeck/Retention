@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-01",
+ "fetched": "2026-12-03",
  "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
@@ -123,13 +123,6 @@
    "active": true
   },
   {
-   "gc": "sahithi vijayalakshmi",
-   "gm": "Mayank Nagar",
-   "cl": "Jivraj K",
-   "role": "Google GC",
-   "active": true
-  },
-  {
    "gc": "Aditya Bargotra",
    "gm": "mohammed moin",
    "cl": "Jivraj K",
@@ -197,13 +190,6 @@
    "gm": "Priyanshu Nandan",
    "cl": "Jivraj K",
    "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "komal kumari",
-   "gm": "Priyanshu Nandan",
-   "cl": "Jivraj K",
-   "role": "Google GC",
    "active": true
   },
   {
@@ -326,7 +312,7 @@
    "active": true
   },
   {
-   "gc": "Rohan Sagar",
+   "gc": "Saiprasad Chandru Shet",
    "gm": "Aashirbad Sabat",
    "cl": "Pratiksha Y",
    "role": "Core GC",
@@ -410,13 +396,6 @@
    "active": true
   },
   {
-   "gc": "Saiprasad Chandru Shet",
-   "gm": "Aitesam Khan",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
    "gc": "Jatin Kuchhal",
    "gm": "Aitesam Khan",
    "cl": "Pratiksha Y",
@@ -456,13 +435,6 @@
    "gm": "Aitesam Khan",
    "cl": "Pratiksha Y",
    "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "himank dhamaniya",
-   "gm": "Aitesam Khan",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
    "active": true
   },
   {
@@ -648,13 +620,6 @@
    "active": true
   },
   {
-   "gc": "Abhisehk Verma",
-   "gm": "Vatsal Sharma",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": true
-  },
-  {
    "gc": "Snehanjali Banoth",
    "gm": "Vatsal Sharma",
    "cl": "Pratiksha Y",
@@ -663,9 +628,51 @@
   },
   {
    "gc": "Eva Ambust",
-   "gm": "Aakash Aakash",
-   "cl": "Roopesh B",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
    "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Rohan Sagar",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Abhisehk Verma",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "komal kumari",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "himank dhamaniya",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "sahithi vijayalakshmi",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "aayus kumar",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
    "active": true
   },
   {
@@ -974,13 +981,6 @@
    "gm": "Umesh Sahu",
    "cl": "Roopesh B",
    "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "aayus kumar",
-   "gm": "Umesh Sahu",
-   "cl": "Roopesh B",
-   "role": "Google GC",
    "active": true
   },
   {

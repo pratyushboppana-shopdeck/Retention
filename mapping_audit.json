@@ -1,32 +1,23 @@
 {
- "generatedAt": "2026-12-01T20:52:31+00:00",
+ "generatedAt": "2026-12-03T03:24:02+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "MEHUL BHAGAT",
    "email": "mehul.b@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 77,
+   "tasks": 90,
    "sellers": 6,
-   "last_task": "2026-11-30",
+   "last_task": "2026-12-02",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "Sarah Taliyath",
    "email": "sarah.taliyath@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 10,
-   "sellers": 1,
-   "last_task": "2026-11-28",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Aditya S",
-   "email": "aditya.s@blitzscale.co",
-   "role": "admin,growth-consultant",
    "tasks": 8,
    "sellers": 1,
-   "last_task": "2026-11-25",
+   "last_task": "2026-11-28",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
@@ -39,19 +30,10 @@
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
-   "name": "Sparsh Babele",
-   "email": "sparsh.babele@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 1,
-   "sellers": 1,
-   "last_task": "2026-11-25",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
    "name": "Harmin Shah",
    "email": "harmin@blitzscale.co",
    "role": "admin,finance-manager,super-admin,growth-consultant",
-   "tasks": 11,
+   "tasks": 6,
    "sellers": 1,
    "last_task": "2026-12-01",
    "issue": "Not counted in any tab"
