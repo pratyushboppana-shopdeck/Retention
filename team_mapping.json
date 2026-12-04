@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-03",
+ "fetched": "2026-12-04",
  "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
@@ -12,7 +12,6 @@
  "aliases": {
   "dhiraj kumar dhiraj kumar khandelwal": "dhiraj kumar khandelwal",
   "kiran m": "kiran",
-  "saiprasad shet": "saiprasad chandru shet",
   "tanaya rajkumar gore": "tanaya gore",
   "aakash a": "aakash aakash"
  },
@@ -673,6 +672,13 @@
    "gm": "Vishnu Pradhan",
    "cl": "Pratiksha Y",
    "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "Saiprasad Shet",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "",
    "active": true
   },
   {
