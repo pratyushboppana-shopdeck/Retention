@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-04",
+ "fetched": "2026-12-05",
  "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
@@ -305,6 +305,13 @@
   },
   {
    "gc": "sandip kumartripathy",
+   "gm": "Vipin gautam",
+   "cl": "Jivraj K",
+   "role": "",
+   "active": true
+  },
+  {
+   "gc": "Mohd Asif",
    "gm": "Vipin gautam",
    "cl": "Jivraj K",
    "role": "",
@@ -668,6 +675,13 @@
    "active": true
   },
   {
+   "gc": "ishu kumar",
+   "gm": "Vishnu Pradhan",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
    "gc": "aayus kumar",
    "gm": "Vishnu Pradhan",
    "cl": "Pratiksha Y",
@@ -921,13 +935,6 @@
   },
   {
    "gc": "Sejal Somani",
-   "gm": "Shubham Goyal",
-   "cl": "Roopesh B",
-   "role": "1-5K GL",
-   "active": true
-  },
-  {
-   "gc": "ishu kumar",
    "gm": "Shubham Goyal",
    "cl": "Roopesh B",
    "role": "1-5K GL",

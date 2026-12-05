@@ -1,32 +1,41 @@
 {
- "generatedAt": "2026-12-04T03:23:24+00:00",
+ "generatedAt": "2026-12-05T03:23:09+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "MEHUL BHAGAT",
    "email": "mehul.b@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 96,
+   "tasks": 104,
    "sellers": 6,
-   "last_task": "2026-12-03",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Sarah Taliyath",
-   "email": "sarah.taliyath@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 7,
-   "sellers": 1,
-   "last_task": "2026-11-28",
+   "last_task": "2026-12-05",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "Amrit Raj",
    "email": "amrit.raj@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 5,
+   "tasks": 2,
    "sellers": 2,
    "last_task": "2026-12-01",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Sarah Taliyath",
+   "email": "sarah.taliyath@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 1,
+   "sellers": 1,
+   "last_task": "2026-11-28",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Anurag Singh",
+   "email": "anurag.singh@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 1,
+   "sellers": 1,
+   "last_task": "2026-12-04",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
