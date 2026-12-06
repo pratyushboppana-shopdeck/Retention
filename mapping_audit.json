@@ -1,32 +1,23 @@
 {
- "generatedAt": "2026-12-05T03:23:09+00:00",
+ "generatedAt": "2026-12-06T03:23:15+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "MEHUL BHAGAT",
    "email": "mehul.b@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 104,
+   "tasks": 73,
    "sellers": 6,
-   "last_task": "2026-12-05",
+   "last_task": "2026-12-06",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
-   "name": "Amrit Raj",
-   "email": "amrit.raj@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 2,
-   "sellers": 2,
-   "last_task": "2026-12-01",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Sarah Taliyath",
-   "email": "sarah.taliyath@blitzscale.co",
+   "name": "Abhinav Rana",
+   "email": "abhinav.rana@shopdeck.com",
    "role": "admin,growth-consultant",
    "tasks": 1,
    "sellers": 1,
-   "last_task": "2026-11-28",
+   "last_task": "2026-12-03",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
@@ -39,12 +30,12 @@
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
-   "name": "Abhinav Rana",
-   "email": "abhinav.rana@shopdeck.com",
+   "name": "Amrit Raj",
+   "email": "amrit.raj@blitzscale.co",
    "role": "admin,growth-consultant",
    "tasks": 1,
    "sellers": 1,
-   "last_task": "2026-12-03",
+   "last_task": "2026-12-01",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
