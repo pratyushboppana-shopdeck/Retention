@@ -1,14 +1,23 @@
 {
- "generatedAt": "2026-12-07T03:23:10+00:00",
+ "generatedAt": "2026-12-08T03:23:37+00:00",
  "window_days": 7,
  "people": [
   {
-   "name": "MEHUL BHAGAT",
-   "email": "mehul.b@blitzscale.co",
+   "name": "Mohd Asif",
+   "email": "mohd.asif@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 71,
-   "sellers": 6,
-   "last_task": "2026-12-06",
+   "tasks": 158,
+   "sellers": 17,
+   "last_task": "2026-12-08",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Anurag Singh",
+   "email": "anurag.singh@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 1,
+   "sellers": 1,
+   "last_task": "2026-12-04",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
@@ -30,19 +39,10 @@
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
-   "name": "Anurag Singh",
-   "email": "anurag.singh@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 1,
-   "sellers": 1,
-   "last_task": "2026-12-04",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
    "name": "Harmin Shah",
    "email": "harmin@blitzscale.co",
    "role": "admin,finance-manager,super-admin,growth-consultant",
-   "tasks": 5,
+   "tasks": 1,
    "sellers": 1,
    "last_task": "2026-12-01",
    "issue": "Not counted in any tab"

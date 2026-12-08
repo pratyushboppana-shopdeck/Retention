@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-07",
+ "fetched": "2026-12-08",
  "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
@@ -878,13 +878,6 @@
    "active": true
   },
   {
-   "gc": "Aditya Ranjan",
-   "gm": "Satyaveer Kumar",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": true
-  },
-  {
    "gc": "Jaison s",
    "gm": "Satyaveer Kumar",
    "cl": "Roopesh B",
@@ -970,6 +963,13 @@
   },
   {
    "gc": "Yash Joshi",
+   "gm": "Umesh Sahu",
+   "cl": "Roopesh B",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Aditya Ranjan",
    "gm": "Umesh Sahu",
    "cl": "Roopesh B",
    "role": "Core GC",
