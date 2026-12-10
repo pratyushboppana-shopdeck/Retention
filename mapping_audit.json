@@ -1,7 +1,25 @@
 {
- "generatedAt": "2026-12-09T03:23:11+00:00",
+ "generatedAt": "2026-12-10T03:23:35+00:00",
  "window_days": 7,
  "people": [
+  {
+   "name": "SUJAL YADAV",
+   "email": "sujal.yadav@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 34,
+   "sellers": 20,
+   "last_task": "2026-12-08",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Amrit Raj",
+   "email": "amrit.raj@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 5,
+   "sellers": 3,
+   "last_task": "2026-12-09",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
   {
    "name": "Abhinav Rana",
    "email": "abhinav.rana@shopdeck.com",
@@ -9,15 +27,6 @@
    "tasks": 1,
    "sellers": 1,
    "last_task": "2026-12-03",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Amrit Raj",
-   "email": "amrit.raj@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 1,
-   "sellers": 1,
-   "last_task": "2026-12-08",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
