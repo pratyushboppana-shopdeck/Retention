@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-10",
+ "fetched": "2026-12-11",
  "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
@@ -318,55 +318,6 @@
    "active": true
   },
   {
-   "gc": "Richa Pandey",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "ADITYA UPADHYAY",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "Asif s",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "Dev Modi",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "GOURAV GOYAL",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "Pratima Yadav",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
-   "gc": "mohd ayan",
-   "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": true
-  },
-  {
    "gc": "Saiprasad Chandru Shet",
    "gm": "Aashirbad Sabat",
    "cl": "Pratiksha Y",
@@ -593,6 +544,55 @@
   {
    "gc": "Ayushi Sonkar",
    "gm": "Yash Sureshbhai",
+   "cl": "Pratiksha Y",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Richa Pandey",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "ADITYA UPADHYAY",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Asif s",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Dev Modi",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "GOURAV GOYAL",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Pratima Yadav",
+   "gm": "SWASTIKA MAITY",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "mohd ayan",
+   "gm": "SWASTIKA MAITY",
    "cl": "Pratiksha Y",
    "role": "1-5K GL",
    "active": true
