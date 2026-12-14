@@ -1,7 +1,7 @@
 {
  "source": "Google Sheet 1r4XNqE3k_WHDjejFT1l2-bwAlYZVI88ahCGyPJgyVQE, tab 'Team structure'",
  "read_on": "2026-12-14",
- "note": "The authoritative GC/GM roster, by the owner's instruction 2026-12-14: only these people count. Anyone not here has left; their sellers were redistributed to a current GC or sent to hypercare, so those sellers follow the CURRENT assignment. Suchi = Epari Suchismita (took Shaik Rabbani's bucket, owner-confirmed); the sheet's 'Somoshree Sarkar' is Somoshri Sarkar WM895 (owner-supplied).",
+ "note": "The authoritative GC/GM roster, by the owner's instruction 2026-12-14: only these people count. Anyone not here has left; their sellers were redistributed to a current GC or sent to hypercare, so those sellers follow the CURRENT assignment. Suchi = Epari Suchismita, who REPLACES Shaik Rabbani under Aashirbad Sabat (owner, 2026-12-14): he is off the roster although the sheet still lists him, so his sellers follow the current assignment like any other leaver's; the sheet's 'Somoshree Sarkar' is Somoshri Sarkar WM895 (owner-supplied).",
  "roles": {
   "GM": "Growth Manager",
   "Core GC": "Core GC",
@@ -176,14 +176,6 @@
    "sheet_name": "Divyansh Deep",
    "name": "Divyansh Deep",
    "id": "6a9f9621bbdb1577a5483553",
-   "role": "Core GC",
-   "gm": "Aashirbad Sabat",
-   "emp": null
-  },
-  {
-   "sheet_name": "Shaik Rabbani",
-   "name": "Shaik Rabbani",
-   "id": "69b797a3722e052d29400d05",
    "role": "Core GC",
    "gm": "Aashirbad Sabat",
    "emp": null
