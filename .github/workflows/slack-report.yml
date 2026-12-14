@@ -10,9 +10,12 @@ name: Slack retention reports
 # after as it dispatches anything when it is not. It can be late; never early,
 # never twice.
 on:
-  schedule:
-    - cron: '0 3-10 * * *'      # daily   — target 04:00 UTC / 09:30 IST
-    - cron: '15 3-10 * * 2'     # Tuesday — target 04:15 UTC / 09:45 IST
+  # OFF (owner, 2026-12-14): Slack posting turned off. The schedules are commented out, not
+  # deleted -- uncomment the three lines below to resume. Manual runs still work (Actions ->
+  # "Run workflow"), e.g. with dry_run to print without posting.
+  # schedule:
+  #   - cron: '0 3-10 * * *'      # daily   — target 04:00 UTC / 09:30 IST
+  #   - cron: '15 3-10 * * 2'     # Tuesday — target 04:15 UTC / 09:45 IST
   workflow_dispatch:
     inputs:
       mode:
