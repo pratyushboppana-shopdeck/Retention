@@ -3395,11 +3395,19 @@ function renderGcgm(){
   const nLive=sel.filter(w=>gcgmOngoing(w)&&gcgmWkOk(w)).length;
 
   const overall=gcAgg.tot?(100*gcAgg.ret/gcAgg.tot).toFixed(1):'—';
-  const cohort=[...gcgmSel.weeks].filter(w=>gcgmWkOk(w)).reduce((s,w)=>s+((window.COHORTN||{})[w]||0),0);
-  const cov=cohort?` of ${cohort} in the cohort (${(100*gcAgg.tot/cohort).toFixed(0)}% have an owning GC)`:'';
+  // The headline must be the COHORT rate, not the ranking tables' rate. Sellers with no owning
+  // GC are absent from those tables and retain far worse -- on 2026-W47, 2 of 20 against 88 of
+  // 212 -- so dividing retained by the attributed count read 41.5% where the cohort did 38.8%.
+  // The diagnosis rows carry every go-live, attributed or not, so count the cohort from those.
+  const cohRows=(window.DIAG||[]).filter(d=>gcgmSel.weeks.has(d.w)&&gcgmWkOk(d.w));
+  const cohRet=cohRows.filter(d=>{const k=gcgmSel.metric||gcgmM(d.w); return (d.sp[k-1]||0)>=3000;}).length;
+  const cohN=cohRows.length||[...gcgmSel.weeks].filter(w=>gcgmWkOk(w)).reduce((s,w)=>s+((window.COHORTN||{})[w]||0),0);
+  const cohPct=cohRows.length?(100*cohRet/cohRows.length).toFixed(1):overall;
+  const head=cohRows.length?`${cohPct}% (${cohRet} of ${cohN})`:`${overall}%`;
+  const tail=gcAgg.tot?` · the tables below cover the ${gcAgg.tot} with an owning GC${cohN?` (${(100*gcAgg.tot/cohN).toFixed(0)}%)`:''}, who retain at ${overall}%`:'';
   document.getElementById('gcgmSummary').textContent=(gcgmSel.metric
-    ? `${nWk} mature week(s)${nLive?` + ${nLive} ongoing (W${gcgmSel.metric} spend so far)`:''} selected · ${gcAgg.tot} go-lives (GC-attributed)${cov} · overall W${gcgmSel.metric} retention ${overall}%`
-    : `This week: ${nLive} go-live week(s), each at the week it is in now (spend so far) · ${gcAgg.tot} go-lives (GC-attributed)${cov} · retained so far ${overall}%`);
+    ? `${nWk} mature week(s)${nLive?` + ${nLive} ongoing (W${gcgmSel.metric} spend so far)`:''} selected · overall W${gcgmSel.metric} retention ${head}${tail}`
+    : `This week: ${nLive} go-live week(s), each at the week it is in now (spend so far) · retained so far ${head}${tail}`);
   renderSellerPanel();
 }
 // ---- selected GC/GM -> their not-retained sellers: reason coding + open pointers ----
