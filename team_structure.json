@@ -1,15 +1,28 @@
 {
- "source": "Google Sheet 1r4XNqE3k_WHDjejFT1l2-bwAlYZVI88ahCGyPJgyVQE, tab 'Team structure'",
+ "source": "Google Sheet 1r4XNqE3k_WHDjejFT1l2-bwAlYZVI88ahCGyPJgyVQE, tab 'Team structure' (columns A..X)",
  "read_on": "2026-12-14",
- "note": "The authoritative GC/GM roster, by the owner's instruction 2026-12-14: only these people count. Anyone not here has left; their sellers were redistributed to a current GC or sent to hypercare, so those sellers follow the CURRENT assignment. Suchi = Epari Suchismita, who REPLACES Shaik Rabbani under Aashirbad Sabat (owner, 2026-12-14): he is off the roster although the sheet still lists him, so his sellers follow the current assignment like any other leaver's; the sheet's 'Somoshree Sarkar' is Somoshri Sarkar WM895 (owner-supplied).",
+ "note": "The authoritative GC/GM roster, by the owner's instruction 2026-12-14: only these people count. Anyone not here has left; their sellers were redistributed to a current GC or sent to hypercare, so those sellers follow the CURRENT assignment. The tab runs to column X (23 GM columns) -- a read capped at column M silently drops 11 GM teams. The unlabelled row between 'Change' and GL_1 (Baivabhi Raj Gupta, Rupankar Chakraborty) is treated as Core GC. Epari Suchismita REPLACES Shaik Rabbani under Aashirbad Sabat (owner), so he is off the roster although the sheet still lists him. The sheet's 'Somoshree Sarkar' is Somoshri Sarkar WM895.",
  "roles": {
   "GM": "Growth Manager",
   "Core GC": "Core GC",
   "GL": "1K-5K Growth Lead",
   "Google GC": "Google GC",
   "KAE": "Key Account Executive",
-  "KAM": "Key Account Ops Manager"
+  "KAM": "Key Account Manager",
+  "KAM Ops": "Key Account Ops Manager"
  },
+ "unresolved": [
+  {
+   "name": "Mutamma",
+   "role": "KAM",
+   "gm": "Anubhav Kumar"
+  },
+  {
+   "name": "Ritabon Roy",
+   "role": "KAM",
+   "gm": "Simran"
+  }
+ ],
  "people": [
   {
    "sheet_name": "Aakash",
@@ -80,7 +93,7 @@
    "sheet_name": "Mohammad Roshan",
    "name": "Mohammad Roshan",
    "id": "6aab832f9bed1c453c86ab0d",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Aakash",
    "emp": null
   },
@@ -152,7 +165,7 @@
    "sheet_name": "Alka chauhan",
    "name": "Alka chauhan",
    "id": "695cfd1d819e402128849652",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Aaruni Vaidya",
    "emp": null
   },
@@ -216,7 +229,7 @@
    "sheet_name": "Jemin Damani",
    "name": "Jemin Damani",
    "id": "6a9fca664d32bf80487e9421",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Aashirbad Sabat",
    "emp": null
   },
@@ -288,7 +301,7 @@
    "sheet_name": "Ayush Kumar Singh",
    "name": "Ayush Kumar Singh",
    "id": "6a5f19388b43064005137e19",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Aitesam Khan",
    "emp": null
   },
@@ -360,7 +373,7 @@
    "sheet_name": "Deepali yadav",
    "name": "Deepali yadav",
    "id": "6ae32405a2092d69a4dc3808",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Aniket Annasaheb Bhujang",
    "emp": null
   },
@@ -408,7 +421,7 @@
    "sheet_name": "Subham Sahu",
    "name": "Subham Sahu",
    "id": "6a4c9dcb6f259598f46e895f",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Anshika Satpathy",
    "emp": null
   },
@@ -480,7 +493,7 @@
    "sheet_name": "Aman Kumar Mishra",
    "name": "Aman Kumar Mishra",
    "id": "692ea8df907a08e6daeae7fa",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Gaurav Mittal",
    "emp": null
   },
@@ -552,7 +565,7 @@
    "sheet_name": "Riya sethi",
    "name": "Riya sethi",
    "id": "6aa390b307501340f7813270",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Maloo Pratibha",
    "emp": null
   },
@@ -624,7 +637,7 @@
    "sheet_name": "Shubham Kumar Sharma",
    "name": "Shubham Kumar Sharma",
    "id": "6a71b2ced6d391fb464743fc",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Mayank Nagar",
    "emp": null
   },
@@ -704,7 +717,7 @@
    "sheet_name": "Suman Saha",
    "name": "Suman Saha",
    "id": "6a4e3893509a3327663db5d9",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Mohammed Moin",
    "emp": null
   },
@@ -784,7 +797,7 @@
    "sheet_name": "Harshit Raj",
    "name": "Harshit Raj",
    "id": "6a9fca3413c9aebc1fb03f07",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Priyanshu Nandan",
    "emp": null
   },
@@ -856,8 +869,368 @@
    "sheet_name": "Shagun Sharma",
    "name": "Shagun Sharma",
    "id": "6a7dab820a23c0ed98a013af",
-   "role": "KAM",
+   "role": "KAM Ops",
    "gm": "Swastika Maity",
+   "emp": null
+  },
+  {
+   "sheet_name": "Vatsal Sharma",
+   "name": "Vatsal Sharma",
+   "id": "6a1023b97fec51da4bab923a",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM1987"
+  },
+  {
+   "sheet_name": "Mahima Shah",
+   "name": "Mahima Shah",
+   "id": "6a8d328753abd81cfc3571a7",
+   "role": "Core GC",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Niyam Vinay Kuppast",
+   "name": "Niyam Vinay Kuppast",
+   "id": "6a7c25e7595af3bf66283e7a",
+   "role": "Core GC",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Ansh Thakral",
+   "name": "Ansh Thakral",
+   "id": "6a8d33424d228e24b28da4a6",
+   "role": "Core GC",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Shivon Bansal",
+   "name": "Shivon Bansal",
+   "id": "66d16a0cef2180e20032c3aa",
+   "role": "GL",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Harsh Pratap Singh",
+   "name": "Harsh Pratapsingh",
+   "id": "6ab275dcdeb22f15e8bf7e53",
+   "role": "GL",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Aisurya",
+   "name": "Aisurya Priyadarshini",
+   "id": "6979c67379a92dc352906b27",
+   "role": "Google GC",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Seema Kumawat N",
+   "name": "Seema Kumawat",
+   "id": "69312d01fe64c2670bb7c8df",
+   "role": "KAE",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Rohan Siddharth",
+   "name": "Rohan Siddharth",
+   "id": "6ab254000669c4720db75916",
+   "role": "KAM Ops",
+   "gm": "Vatsal Sharma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Vipin Gautam",
+   "name": "Vipin Gautam",
+   "id": "6a292dbfbcce3d6ce33a5eba",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM1702"
+  },
+  {
+   "sheet_name": "Dev Mathur",
+   "name": "Dev Mathur",
+   "id": "6a9f946921bb21eef695aca8",
+   "role": "Core GC",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Shreya Yadav",
+   "name": "Shreya Yadav",
+   "id": "6a7c2513c2e93ca3c42a4e09",
+   "role": "Core GC",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Vedant Mandwariya",
+   "name": "Vedant Mandwariya",
+   "id": "6a7c2527b30076da059205b0",
+   "role": "Core GC",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Manish Dhull",
+   "name": "Manish Dhull",
+   "id": "696f4cb480c55cf488e3fde3",
+   "role": "GL",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Swati Singh",
+   "name": "Swati Singh",
+   "id": "6579a74abac91d6f685a944b",
+   "role": "GL",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Vishnu Aagal",
+   "name": "Vishnu Aagal",
+   "id": "6989b5693fa7db3e728e2073",
+   "role": "GL",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Dhruv Garg",
+   "name": "Dhruv Garg",
+   "id": "6989b545963f9b5328516ed1",
+   "role": "Google GC",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Bhumika",
+   "name": "Bhumika",
+   "id": "6a508acf3d9498f08bd2bfe3",
+   "role": "KAE",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Adarsh D",
+   "name": "Adarsh D",
+   "id": "69d7646224885b644bf1460a",
+   "role": "KAM Ops",
+   "gm": "Vipin Gautam",
+   "emp": null
+  },
+  {
+   "sheet_name": "Manav Bansal",
+   "name": "Manav Bansal",
+   "id": "67af26c8aac0124989e746f6",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM1017"
+  },
+  {
+   "sheet_name": "Baivabhi Raj Gupta",
+   "name": "Baivabhi Raj Gupta",
+   "id": "6a508abc7f6f70c7dfaa5710",
+   "role": "Core GC",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Neha Rai",
+   "name": "Neha Rai",
+   "id": "69b100f82b7e988557da14a8",
+   "role": "GL",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Akshaykumar Raut",
+   "name": "Akshaykumar Raut",
+   "id": "694150fce91463216c2a378d",
+   "role": "GL",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Rittika Sahu",
+   "name": "Rittika Sahu",
+   "id": "6a16ef5faed66cc341a87931",
+   "role": "GL",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Tejas Mathurkar",
+   "name": "Tejas Mathurkar",
+   "id": "6a3cdec48b3e89684c91812d",
+   "role": "Google GC",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Mohd Ayoob",
+   "name": "Mohd Ayoob Dar",
+   "id": "65fe753d8a52549d90f5c61c",
+   "role": "KAM",
+   "gm": "Manav Bansal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Sannidhya Snehal",
+   "name": "Sannidhya Snehal",
+   "id": "6515371ffe75c7001292671c",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM547"
+  },
+  {
+   "sheet_name": "Rupankar Chakraborty",
+   "name": "Rupankar Chakraborty",
+   "id": "6a292f27b2674726afeec3dc",
+   "role": "Core GC",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Shiva Kumar",
+   "name": "Shiva Kumar",
+   "id": "67efc1a937b864dd36490571",
+   "role": "GL",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Sumukh Sonkusare",
+   "name": "Sumukh Sonkusare",
+   "id": "6a5a4040a5db771d7c5fc2fc",
+   "role": "GL",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Anuj Kumar",
+   "name": "Anuj Kumar",
+   "id": "6a292efe4c23b97013c281a1",
+   "role": "GL",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Utpal Mishra",
+   "name": "Utpal Mishra",
+   "id": "6a60cbff522354c34651728c",
+   "role": "Google GC",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "Pujarchana Nayak",
+   "name": "Pujarchana Nayak",
+   "id": "69e86425c4e8520b3ec149dd",
+   "role": "KAM",
+   "gm": "Sannidhya Snehal",
+   "emp": null
+  },
+  {
+   "sheet_name": "AAstha",
+   "name": "Aastha Jha",
+   "id": "647dcc1cfc9a580014d7a8cf",
+   "role": "GM",
+   "gm": null,
+   "emp": null
+  },
+  {
+   "sheet_name": "Rajat Raghav",
+   "name": "Rajat Raghav",
+   "id": "68b67ca48f34e8a747b61fae",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM1157"
+  },
+  {
+   "sheet_name": "Manorma",
+   "name": "Manorama Yadav",
+   "id": "65d5e01d77df8033c3285527",
+   "role": "GM",
+   "gm": null,
+   "emp": null
+  },
+  {
+   "sheet_name": "Sahil Nakade",
+   "name": "Sahil Nakade",
+   "id": "699c18a98f23fbd455b47d64",
+   "role": "KAM",
+   "gm": "Manorma",
+   "emp": null
+  },
+  {
+   "sheet_name": "Anubhav Kumar",
+   "name": "Anubhav Kumar",
+   "id": "6529578b7ecc0000126c5312",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM560"
+  },
+  {
+   "sheet_name": "Mutamma",
+   "name": "Mutamma",
+   "id": null,
+   "role": "KAM",
+   "gm": "Anubhav Kumar",
+   "emp": null
+  },
+  {
+   "sheet_name": "Simran",
+   "name": "Simran S",
+   "id": "6672edb6596c00370c44e01d",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM765"
+  },
+  {
+   "sheet_name": "Ritabon Roy",
+   "name": "Ritabon Roy",
+   "id": null,
+   "role": "KAM",
+   "gm": "Simran",
+   "emp": null
+  },
+  {
+   "sheet_name": "Sweta Singh",
+   "name": "Sweta Singh",
+   "id": "66ac900ddd9133a432e0c7af",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM791"
+  },
+  {
+   "sheet_name": "Anand",
+   "name": "Anand Kumar",
+   "id": "688b49b0f0a9b878ad047b3c",
+   "role": "KAM",
+   "gm": "Sweta Singh",
+   "emp": null
+  },
+  {
+   "sheet_name": "Rahul Kumar Yadav",
+   "name": "Rahul Kumar Yadav",
+   "id": "68d297e353bb598b02a832bd",
+   "role": "GM",
+   "gm": null,
+   "emp": "WM1185"
+  },
+  {
+   "sheet_name": "pushkar",
+   "name": "Pushkar Dey",
+   "id": "6a218eec2db781f57863870b",
+   "role": "KAM",
+   "gm": "Rahul Kumar Yadav",
    "emp": null
   },
   {

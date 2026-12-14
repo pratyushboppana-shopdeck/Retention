@@ -2478,9 +2478,11 @@ with open(TEAM_STRUCT_FILE) as _f:
 ROSTER_ROLES = {"Core GC": "Core GC", "GL": "1-5K GL", "Google GC": "Google GC"}
 ROSTER_GC = {}
 for _p in TEAM_STRUCT["people"]:
-    if _p["role"] in ROSTER_ROLES:
+    # a person the sheet names but nushop.users has no account for carries id=null; they are
+    # listed under "unresolved" in the file and cannot take part in attribution
+    if _p["role"] in ROSTER_ROLES and _p.get("id"):
         ROSTER_GC.setdefault(_p["id"], _p)
-ROSTER_GM = {p["id"]: p for p in TEAM_STRUCT["people"] if p["role"] == "GM"}
+ROSTER_GM = {p["id"]: p for p in TEAM_STRUCT["people"] if p["role"] == "GM" and p.get("id")}
 
 
 def _sq(v):
