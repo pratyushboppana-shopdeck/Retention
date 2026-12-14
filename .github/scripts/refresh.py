@@ -266,15 +266,68 @@ def login():
         return json.loads(r.read())["id"]
 
 
-def run_csv(session, sql):
-    """Run native SQL, return CSV text (no row cap via the /csv endpoint)."""
+def run_csv(session, sql, timeout=300):
+    """Run native SQL, return CSV text (no row cap via the /csv endpoint).
+    Served from the batched job when prefetch() already fetched this exact SQL."""
+    if sql in _BATCH:
+        return _BATCH[sql]
     query = {"database": DB, "type": "native", "native": {"query": sql}, "parameters": []}
     data = urllib.parse.urlencode({"query": json.dumps(query)}).encode()
     req = urllib.request.Request(MB_URL + "/api/dataset/csv", data=data, method="POST")
     req.add_header("Content-Type", "application/x-www-form-urlencoded")
     req.add_header("X-Metabase-Session", session)
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
+
+
+# ---- ONE BigQuery job for the whole refresh (quota, owner 2026-12-14) ----------------------------
+# BigQuery bills a job for each table COLUMN it reads, once, however many sub-queries read it. Run
+# one by one, these queries re-read the same data again and again -- GCGM, GCGMS and UNASSIGN each
+# read the same 17 months of nushop.changeslogs (initial_value/final_value are ~17 GiB a year; no
+# WHERE on subcategory can prune that, the table is only partitioned by day) and MOVES reads a
+# subset of it. Measured from the quota proxy's dry runs on 2026-12-14: 129 GiB one by one,
+# 36 GiB as one job. So every query is sent in one job: each inside its own (...) so CTE names
+# cannot collide, each row as TO_JSON_STRING, split back here into the exact CSV its parser reads.
+# Values are only strings, INT64s and ROUNDed floats (dates/timestamps are FORMAT_*ed in SQL), so
+# the round trip is exact. Any failure, or a query that came back empty (no header to rebuild),
+# falls back to running that query alone, i.e. to the old behaviour -- never a lost snapshot.
+_BATCH = {}
+
+
+def _cell(v):
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (list, dict)):
+        return json.dumps(v)
+    return str(v)
+
+
+def prefetch(session, sqls):
+    uniq = list(dict.fromkeys(s for s in sqls if s))
+    parts = ["SELECT %d AS q__, TO_JSON_STRING(t) AS j__ FROM (\n%s\n) t" % (i, s.strip().rstrip(";"))
+             for i, s in enumerate(uniq)]
+    try:
+        text = run_csv(session, "\nUNION ALL\n".join(parts), timeout=900)
+        got = {i: [] for i in range(len(uniq))}
+        for r in csvmod.DictReader(io.StringIO(text)):
+            got[int(r["q__"])].append(json.loads(r["j__"]))
+    except Exception as e:                                       # noqa: BLE001
+        print(f"  ! batched query failed ({str(e)[:200]}); running the queries one by one",
+              file=sys.stderr)
+        return
+    for i, s in enumerate(uniq):
+        rows = got[i]
+        if not rows:
+            continue
+        buf = io.StringIO()
+        w = csvmod.writer(buf)
+        w.writerow(list(rows[0].keys()))
+        for r in rows:
+            w.writerow([_cell(v) for v in r.values()])
+        _BATCH[s] = buf.getvalue()
+    print(f"  batched job: {len(_BATCH)} of {len(uniq)} queries served from one BigQuery job")
 
 
 def run_card_csv(session, card_id):
@@ -2568,6 +2621,11 @@ def write_audit(session):
 
 def main():
     session = login()
+    # CURVE_SQL stays out: its CSV goes to the page verbatim, and it reads ~0 GiB anyway.
+    prefetch(session, [DIAG_SQL, GCGM_SQL, GCGMS_SQL, UNASSIGN_SQL, WEEKACT_SQL, STUCK_SQL,
+                       PRELIVE_SQL, TASKSLA_SQL, MOVES_SQL, KAE_SQL, KAE_STUCK_SQL, W3DAILY_SQL,
+                       SUMMARY_TASKS_SQL, SUMMARY_CALLS_SQL, SUMMARY_PERF_SQL,
+                       audit_sql(datetime.now(timezone(timedelta(hours=5, minutes=30))).date())])
     curve_csv = run_csv(session, CURVE_SQL).strip()
     if "Cohort" not in curve_csv.splitlines()[0]:
         print("Unexpected curve header:", curve_csv.splitlines()[0], file=sys.stderr); sys.exit(1)
