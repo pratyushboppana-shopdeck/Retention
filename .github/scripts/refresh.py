@@ -418,25 +418,41 @@ poc_gc0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFS
   (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
 poc_gc3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
   (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
-poc_gm0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
-  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
-poc_gm3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
-  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
 pocst AS (SELECT seller_id, ARRAY_AGG(STRUCT(ast,ist) ORDER BY d DESC LIMIT 1)[OFFSET(0)] r
   FROM pocday WHERE inw3 GROUP BY 1),
-eff AS (
+-- ROSTER (owner, 2026-12-14): the 'Team structure' sheet is the only list of current GCs and
+-- their GMs. Anyone not on it has left the system; their sellers were redistributed to a current
+-- GC or sent to hypercare, so for those sellers we take the CURRENT assignment. The GM is read
+-- off the roster, never resolved separately, so a GC and their manager cannot disagree.
+roster AS (SELECT * FROM UNNEST(__ROSTER__)),
+curgc AS (SELECT seller_id, ARRAY_AGG(gcid ORDER BY d DESC LIMIT 1)[OFFSET(0)] id
+  FROM pocsnap WHERE gcid IS NOT NULL AND d >= DATE_SUB(CURRENT_DATE(), INTERVAL 10 DAY) GROUP BY 1),
+eff0 AS (
   SELECT m.seller_id,
     (st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) gc_moved,
-    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id, g3.id, gl.golive_gc_id) gc_id,
-    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND m0.id IS NOT NULL AND m3.id IS NOT NULL AND m3.id<>m0.id, m3.id, gl.golive_gm_id) gm_id,
-    gl.golive_gc_id prev_gc_id, gl.golive_gm_id prev_gm_id
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) handed,
+    g3.id w3_gc, gl.golive_gc_id gl_gc, gl.golive_gm_id gl_gm, c.id now_gc
   FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
     LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
-    LEFT JOIN poc_gm0 m0 ON m0.seller_id=m.seller_id LEFT JOIN poc_gm3 m3 ON m3.seller_id=m.seller_id
-    LEFT JOIN pocst st ON st.seller_id=m.seller_id),
+    LEFT JOIN pocst st ON st.seller_id=m.seller_id LEFT JOIN curgc c ON c.seller_id=m.seller_id),
+eff AS (
+  SELECT e.seller_id,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN e.w3_gc
+         WHEN rg.gc_id IS NOT NULL THEN e.gl_gc
+         WHEN rn.gc_id IS NOT NULL THEN e.now_gc END gc_id,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN rw.nm
+         WHEN rg.gc_id IS NOT NULL THEN rg.nm
+         WHEN rn.gc_id IS NOT NULL THEN rn.nm END gc_nm,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN rw.gm
+         WHEN rg.gc_id IS NOT NULL THEN rg.gm
+         WHEN rn.gc_id IS NOT NULL THEN rn.gm END gm_nm,
+    (e.handed AND rw.gc_id IS NOT NULL) gc_moved,
+    (NOT (e.handed AND rw.gc_id IS NOT NULL) AND rg.gc_id IS NULL AND rn.gc_id IS NOT NULL) gc_redist,
+    e.gl_gc prev_gc_id, e.gl_gm prev_gm_id
+  FROM eff0 e
+  LEFT JOIN roster rw ON rw.gc_id=e.w3_gc
+  LEFT JOIN roster rg ON rg.gc_id=e.gl_gc
+  LEFT JOIN roster rn ON rn.gc_id=e.now_gc),
 wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=1,v.marketing_spend,0)) s1, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=2,v.marketing_spend,0)) s2,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=3,v.marketing_spend,0)) s3, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=4,v.marketing_spend,0)) s4,
@@ -444,9 +460,8 @@ wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=7,v.marketing_spend,0)) s7
    FROM mygl m JOIN nushop.gc_view_3 v ON v.seller_id=m.seller_id GROUP BY 1,2,3),
 enr AS (SELECT w.gw, w.we, IF(w.s1>=3000,1,0) r1,IF(w.s2>=3000,1,0) r2,IF(w.s3>=3000,1,0) r3,IF(w.s4>=3000,1,0) r4,IF(w.s5>=3000,1,0) r5,IF(w.s6>=3000,1,0) r6,IF(w.s7>=3000,1,0) r7,
-   NULLIF(TRIM(CONCAT(COALESCE(u1.first_name,''),' ',COALESCE(u1.last_name,''))),'') gc,
-   NULLIF(TRIM(CONCAT(COALESCE(u2.first_name,''),' ',COALESCE(u2.last_name,''))),'') gm
-   FROM wk w LEFT JOIN eff ON eff.seller_id=w.seller_id LEFT JOIN nushop.users u1 ON eff.gc_id=u1._id LEFT JOIN nushop.users u2 ON eff.gm_id=u2._id)
+   eff.gc_nm gc, eff.gm_nm gm
+   FROM wk w LEFT JOIN eff ON eff.seller_id=w.seller_id)
 SELECT gw, MAX(we) we, 'GC' role, gc name, COUNT(*) n, SUM(r1) r1,SUM(r2) r2,SUM(r3) r3,SUM(r4) r4,SUM(r5) r5,SUM(r6) r6,SUM(r7) r7 FROM enr WHERE gc IS NOT NULL GROUP BY gw,gc
 UNION ALL
 SELECT gw, MAX(we) we, 'GM' role, gm name, COUNT(*) n, SUM(r1),SUM(r2),SUM(r3),SUM(r4),SUM(r5),SUM(r6),SUM(r7) FROM enr WHERE gm IS NOT NULL GROUP BY gw,gm
@@ -550,25 +565,41 @@ poc_gc0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFS
   (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
 poc_gc3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
   (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
-poc_gm0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
-  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
-poc_gm3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
-  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
 pocst AS (SELECT seller_id, ARRAY_AGG(STRUCT(ast,ist) ORDER BY d DESC LIMIT 1)[OFFSET(0)] r
   FROM pocday WHERE inw3 GROUP BY 1),
-eff AS (
+-- ROSTER (owner, 2026-12-14): the 'Team structure' sheet is the only list of current GCs and
+-- their GMs. Anyone not on it has left the system; their sellers were redistributed to a current
+-- GC or sent to hypercare, so for those sellers we take the CURRENT assignment. The GM is read
+-- off the roster, never resolved separately, so a GC and their manager cannot disagree.
+roster AS (SELECT * FROM UNNEST(__ROSTER__)),
+curgc AS (SELECT seller_id, ARRAY_AGG(gcid ORDER BY d DESC LIMIT 1)[OFFSET(0)] id
+  FROM pocsnap WHERE gcid IS NOT NULL AND d >= DATE_SUB(CURRENT_DATE(), INTERVAL 10 DAY) GROUP BY 1),
+eff0 AS (
   SELECT m.seller_id,
     (st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) gc_moved,
-    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id, g3.id, gl.golive_gc_id) gc_id,
-    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
-      AND m0.id IS NOT NULL AND m3.id IS NOT NULL AND m3.id<>m0.id, m3.id, gl.golive_gm_id) gm_id,
-    gl.golive_gc_id prev_gc_id, gl.golive_gm_id prev_gm_id
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) handed,
+    g3.id w3_gc, gl.golive_gc_id gl_gc, gl.golive_gm_id gl_gm, c.id now_gc
   FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
     LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
-    LEFT JOIN poc_gm0 m0 ON m0.seller_id=m.seller_id LEFT JOIN poc_gm3 m3 ON m3.seller_id=m.seller_id
-    LEFT JOIN pocst st ON st.seller_id=m.seller_id),
+    LEFT JOIN pocst st ON st.seller_id=m.seller_id LEFT JOIN curgc c ON c.seller_id=m.seller_id),
+eff AS (
+  SELECT e.seller_id,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN e.w3_gc
+         WHEN rg.gc_id IS NOT NULL THEN e.gl_gc
+         WHEN rn.gc_id IS NOT NULL THEN e.now_gc END gc_id,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN rw.nm
+         WHEN rg.gc_id IS NOT NULL THEN rg.nm
+         WHEN rn.gc_id IS NOT NULL THEN rn.nm END gc_nm,
+    CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN rw.gm
+         WHEN rg.gc_id IS NOT NULL THEN rg.gm
+         WHEN rn.gc_id IS NOT NULL THEN rn.gm END gm_nm,
+    (e.handed AND rw.gc_id IS NOT NULL) gc_moved,
+    (NOT (e.handed AND rw.gc_id IS NOT NULL) AND rg.gc_id IS NULL AND rn.gc_id IS NOT NULL) gc_redist,
+    e.gl_gc prev_gc_id, e.gl_gm prev_gm_id
+  FROM eff0 e
+  LEFT JOIN roster rw ON rw.gc_id=e.w3_gc
+  LEFT JOIN roster rg ON rg.gc_id=e.gl_gc
+  LEFT JOIN roster rn ON rn.gc_id=e.now_gc),
 tasks AS (
   SELECT DISTINCT t.id, t.seller_id, t.type, t.sub_type, t.status, DATE(t.created_at,'Asia/Kolkata') cdate,
     -- GC / GM / KAE membership: see GC_IDS and the role constants above main() (owner, 2026-11-19)
@@ -666,13 +697,12 @@ SELECT m.seller_id,
            NULLIF(TRIM(CONCAT(COALESCE(sel.first_name,''),' ',COALESCE(sel.last_name,''))),'')) seller_name,
   -- owner_*, not golive_*: the GC/GM the W3 outcome counts against. That is the go-live pair
   -- unless the seller was handed to another core GC between W0 and W3 (see the W3 OWNER block).
-  NULLIF(TRIM(CONCAT(COALESCE(u1.first_name,''),' ',COALESCE(u1.last_name,''))),'') owner_gc,
-  NULLIF(TRIM(CONCAT(COALESCE(u2.first_name,''),' ',COALESCE(u2.last_name,''))),'') owner_gm,
+  eff.gc_nm owner_gc, eff.gm_nm owner_gm,
   -- the go-live pair is kept too: the roster names the GC that handed a seller over, and the
   -- pre-live tab still attributes its call to the GC who took the seller live, not the W3 owner.
   NULLIF(TRIM(CONCAT(COALESCE(u3.first_name,''),' ',COALESCE(u3.last_name,''))),'') golive_gc,
   NULLIF(TRIM(CONCAT(COALESCE(u4.first_name,''),' ',COALESCE(u4.last_name,''))),'') golive_gm,
-  IF(eff.gc_moved,1,0) gc_moved,
+  IF(eff.gc_moved,1,0) gc_moved, IF(eff.gc_redist,1,0) gc_redist,
   COALESCE(tx.n_block,0) n_open, COALESCE(tx.n_block_pending,0) n_pending, COALESCE(tx.ops,'') ops,
   COALESCE(tx.n_all,0) n_all,
   COALESCE(sos.n_sos,0) n_sos, COALESCE(sos.sos_text,'') sos_text,
@@ -685,8 +715,6 @@ SELECT m.seller_id,
 FROM mygl m
 LEFT JOIN eff ON eff.seller_id=m.seller_id
 LEFT JOIN nushop.sellers sel ON sel._id=m.seller_id
-LEFT JOIN nushop.users u1 ON eff.gc_id=u1._id
-LEFT JOIN nushop.users u2 ON eff.gm_id=u2._id
 LEFT JOIN nushop.users u3 ON eff.prev_gc_id=u3._id
 LEFT JOIN nushop.users u4 ON eff.prev_gm_id=u4._id
 LEFT JOIN tx ON tx.seller_id=m.seller_id
@@ -703,12 +731,14 @@ def parse_gcgms(csv_text):
     [seller, gcIdx, gmIdx, nBlock, nBlockPending, ops, nSos, sosText, nAll, sellerName,
      nCalls, nConnected, lifetimeSpend, lastSpend 'YYYY-MM-DD' or '',
      attAfterLastSpend, connAfterLastSpend, att7d, conn7d, accountStatus, internalStatus,
-     goliveGcIdx, gcMoved, goliveGmIdx]
+     goliveGcIdx, gcMoved, goliveGmIdx, gcRedistributed]
     The two statuses are nushop.sellers' seller_account_status / seller_internal_status today.
     gcMoved=1 means the W3 owner is not the go-live GC (internal handover between W0 and W3).
     gcIdx/gmIdx are always the OWNER -- the pair the retention counts against -- so nothing
     downstream has to know about the handover; goliveGcIdx/goliveGmIdx keep the pair that took
-    the seller live, which is what the pre-live tab attributes its call to."""
+    the seller live, which is what the pre-live tab attributes its call to. gcRedistributed=1
+    means the go-live GC has left the roster entirely, so the seller counts for whoever holds
+    them today."""
     rows = list(csvmod.DictReader(io.StringIO(csv_text)))
     names, nidx, out = [], {}, []
 
@@ -737,7 +767,7 @@ def parse_gcgms(csv_text):
                     (r.get("last_spend") or "").strip(),
                     gi("n_att_after"), gi("n_conn_after"), gi("n_att_7d"), gi("n_conn_7d"),
                     (r.get("account_status") or "").strip(), (r.get("internal_status") or "").strip(),
-                    glgc, gi("gc_moved"), glgm])
+                    glgc, gi("gc_moved"), glgm, gi("gc_redist")])
     return {"names": names, "rows": out}
 
 
@@ -1248,8 +1278,33 @@ def load_gc_map(session):
         if r.get("coregc"):
             by_nm.setdefault(_norm_name(r["coregc"]), v)
     print(f"  card {MAP_CARD}: {len(rows)} GC rows, {len(by_uid)} with a user_id")
-    write_team_map(active)
+    write_team_map(apply_roster(active))
     return by_uid, by_em, by_nm
+
+
+def apply_roster(active):
+    """Owner's rule, 2026-12-14: the 'Team structure' sheet decides who is a current GC and which
+    GM they sit under. Card 12101 is kept only for GM -> CL, which the sheet does not carry.
+    A GC the card still lists but the sheet does not has left, so the row survives as
+    active=False -- historical go-lives still resolve to a CL, but they are off the roster."""
+    gm_cl = {}
+    for x in active:
+        if x.get("gm") and x.get("cl"):
+            gm_cl.setdefault(_norm_name(x["gm"]), x["cl"])
+    by_name = {_norm_name(x["gc"]): x for x in active}
+    out, kept = [], set()
+    for pr in ROSTER_GC.values():
+        row = by_name.get(_norm_name(pr["name"]), {})
+        kept.add(_norm_name(pr["name"]))
+        cl = GM_CL_OVERRIDE.get(_norm_name(pr["gm"])) or gm_cl.get(_norm_name(pr["gm"])) or row.get("cl", "")
+        out.append({"gc": pr["name"], "gm": pr["gm"], "cl": cl,
+                    "role": ROSTER_ROLES[pr["role"]], "active": True})
+    gone = [x for k, x in by_name.items() if k not in kept]
+    for x in gone:
+        out.append({**x, "active": False})
+    print(f"  roster: {len(out) - len(gone)} current GCs from the Team structure sheet, "
+          f"{len(gone)} card-12101 GCs marked as left")
+    return out
 
 
 def write_team_map(active):
@@ -1281,8 +1336,9 @@ def write_team_map(active):
     alias = {k: v for k, v in alias.items() if k not in active_names and v in all_names}
     out = {"source": f"Metabase card {MAP_CARD} (HITS Team Mapping Validation - Rolling), written by refresh.py",
            "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-           "note": "active=true rows are card 12101 today; the rest are past GCs carried forward so "
-                   "historical go-lives still find a CL.",
+           "note": "active=true rows are the 'Team structure' sheet's current GCs (GC -> GM from the "
+                   "sheet, GM -> CL still from card 12101); the rest are GCs who have left, carried "
+                   "forward so historical go-lives still find a CL.",
            "roles": {t: t for t in MAP_TEAM.values()},
            "aliases": alias, "rows": active + past}
     with open(TEAM_MAP_FILE, "w") as f:
@@ -2410,6 +2466,31 @@ _NOT_JUNK = r"NOT REGEXP_CONTAINS(LOWER(CONCAT(COALESCE({a}first_name,''),' ',CO
 GC_ROLES = "('admin,growth-consultant','growth-consultant,admin')"
 GM_ROLES = "('admin,growth-manager','growth-manager,admin')"
 KAE_ROLES = "('admin,key-account-executive','key-account-executive,admin')"
+# The Team structure sheet is the authoritative roster (owner, 2026-12-14): only these people
+# count as current GCs/GMs. Anyone not on it has left -- their sellers were redistributed to a
+# current GC or sent to hypercare -- so those sellers follow the CURRENT assignment instead.
+# GM always comes from this file, so a GC and their manager can never disagree.
+TEAM_STRUCT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "team_structure.json")
+with open(TEAM_STRUCT_FILE) as _f:
+    TEAM_STRUCT = json.load(_f)
+# Roles that carry a seller book and so appear in the GC rankings and in team_mapping.json.
+# KAE / KAM have their own tabs and are not GCs; GM is the manager level.
+ROSTER_ROLES = {"Core GC": "Core GC", "GL": "1-5K GL", "Google GC": "Google GC"}
+ROSTER_GC = {}
+for _p in TEAM_STRUCT["people"]:
+    if _p["role"] in ROSTER_ROLES:
+        ROSTER_GC.setdefault(_p["id"], _p)
+ROSTER_GM = {p["id"]: p for p in TEAM_STRUCT["people"] if p["role"] == "GM"}
+
+
+def _sq(v):
+    return "'" + str(v).replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+ROSTER = ("[" + ",".join(
+    "STRUCT(%s AS gc_id,%s AS nm,%s AS gm)" % (_sq(p["id"]), _sq(p["name"]), _sq(p["gm"]))
+    for p in ROSTER_GC.values()) + "]")
+
 GC_IDS = f"""(SELECT user_id FROM `blitzscale-prod-project.csv_upload.core_gc_mapping` WHERE user_id IS NOT NULL
      UNION DISTINCT SELECT cu._id FROM nushop.users cu JOIN `blitzscale-prod-project.csv_upload.core_gc_mapping` cm
        ON LOWER(TRIM(cu.email)) = LOWER(TRIM(cm.core_gc_email_id))
@@ -2418,7 +2499,7 @@ GC_IDS = f"""(SELECT user_id FROM `blitzscale-prod-project.csv_upload.core_gc_ma
 for _k, _v in list(globals().items()):
     if isinstance(_v, str) and "__" in _v and _k.isupper():
         globals()[_k] = (_v.replace("__GC_IDS__", GC_IDS).replace("__GM_ROLES__", GM_ROLES)
-                           .replace("__KAE_ROLES__", KAE_ROLES))
+                           .replace("__KAE_ROLES__", KAE_ROLES).replace("__ROSTER__", ROSTER))
 
 
 # Coverage audit, every refresh: who has HIT tasks in the last 7 days but is either a GC with no

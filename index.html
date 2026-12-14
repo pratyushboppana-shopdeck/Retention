@@ -1473,7 +1473,7 @@ async function load(){
         astat:r[18]||'',istat:r[19]||'',
         // gc/gm are always the OWNER the retention counts against. r[20]/r[22] keep the pair
         // that took the seller live; moved=1 when the two differ (handover between W0 and W3).
-        prevGc:(r[20]>=0?nm[r[20]]:null),moved:!!r[21]};});
+        prevGc:(r[20]>=0?nm[r[20]]:null),moved:!!r[21],redist:!!r[23]};});
       GCGMS=by; GMINF=null;
     }
     DIAGBY={}; (window.DIAG||[]).forEach(d=>{DIAGBY[d.s]=d;});
@@ -3472,6 +3472,7 @@ function renderSellerPanel(){
     `<span><b>${all.length}</b> go-lives</span><span style="background:#dff0e5"><b>${nRet}</b> retained</span>`+
     `<span style="background:#f8dfdb"><b>${nNr}</b> not retained${nSoFar?` (${nSoFar} below ₹3k so far this week)`:''}</span>`+
     (cnt(x=>x.moved)?`<span title="handed from their go-live GC to another core GC between W0 and W3; the W3 outcome follows the new GC">handed over <b>${cnt(x=>x.moved)}</b></span>`:'')+
+    (cnt(x=>x.redist)?`<span title="their go-live GC has left; the seller was redistributed, so the outcome counts for whoever holds them now">redistributed <b>${cnt(x=>x.redist)}</b></span>`:'')+
     ['Active','Slowing','Paused','No spend yet'].map(a=>{const n=cnt(x=>x.act===a); return n?`<span>${a} <b>${n}</b></span>`:'';}).join('')+
     (m?'':[1,2,3,4,5,6,7].map(k=>{const n=cnt(x=>x.m===k&&!x.ret); return n?`<span>W${k} behind <b>${n}</b></span>`:'';}).join(''))+
     (out.length!==all.length?`<span>showing <b>${out.length}</b></span>`:'');
@@ -3491,7 +3492,7 @@ function renderSellerPanel(){
   document.getElementById('spRows').innerHTML=out.map((x,i)=>
     `<tr><td>${i+1}</td><td class="snm" title="${esc(x.sname||'')}">${esc(x.sname||'—')}</td>`+
     `<td><code style="font-size:11px">${esc(x.sid)}</code></td>`+
-    `<td>${esc(x.gc||'—')}${x.moved&&x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="Handed over between W0 and W3 — the W3 outcome counts against the GC holding the seller at W3, not the one who took them live">&larr; from ${esc(x.prevGc)}</span>`:''}</td><td>${esc(x.w)}</td>`+
+    `<td>${esc(x.gc||'—')}${(x.moved||x.redist)&&x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="${x.redist?'The go-live GC has left the roster; the seller was redistributed, so the outcome counts against whoever holds them now':'Handed over between W0 and W3 — the W3 outcome counts against the GC holding the seller at W3, not the one who took them live'}">&larr; from ${esc(x.prevGc)}${x.redist?' (left)':''}</span>`:''}</td><td>${esc(x.w)}</td>`+
     `<td>${outcome(x)}</td><td><span class="flag ${SP_ACT_CLS[x.act]}">${x.act}</span></td>`+
     `<td class="spst">${stCell(x.astat)}</td><td class="spst">${stCell(x.istat)}</td>`+
     `<td class="num" title="${esc(x.cw)}${x.live&&!x.ret?' (ongoing) · spend so far · ₹'+(3000-x.wsp).toLocaleString()+' short of 3k':''}">\u20B9${Math.round(x.wsp).toLocaleString('en-IN')}`+
@@ -3505,7 +3506,7 @@ function renderSellerPanel(){
   const hasSt=all.some(x=>x.astat||x.istat);
   document.querySelectorAll('#spTable .spst').forEach(c=>c.style.display=hasSt?'':'none');
   const withOpen=out.filter(x=>x.nPend>0).length;
-  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3: the go-live GC, unless the seller was handed to another core GC between W0 and W3 (those rows say "← from"). Both ends are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026 — earlier go-live weeks keep the go-live GC. A seller who is in revival, hypercare, churn or self-serve at W3 also stays with the go-live GC: the move is the outcome, not a handover. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
+  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet, and the GM is always that GC's manager on it. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
   panel.style.display='block';
 }
 document.getElementById('clShowAll').addEventListener('click',()=>{
