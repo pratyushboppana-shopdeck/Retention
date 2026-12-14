@@ -250,42 +250,42 @@
   {
    "gc": "Amit Jana",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Gautam Mishra",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Anugrah Jethi",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Tuleshwar Sahu",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "1-5K GL",
    "active": true
   },
   {
    "gc": "Anushka Agrawal",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "1-5K GL",
    "active": true
   },
   {
    "gc": "Vishal Sen",
    "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Google GC",
    "active": true
   },
@@ -425,49 +425,49 @@
   {
    "gc": "RInkesh Mandal",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Ameen AR",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Shubham Kumar",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Core GC",
    "active": true
   },
   {
    "gc": "Lehar Gupta",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "1-5K GL",
    "active": true
   },
   {
    "gc": "Tanvi Parihar",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "1-5K GL",
    "active": true
   },
   {
    "gc": "Aarushi Kumar",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "1-5K GL",
    "active": true
   },
   {
    "gc": "Anish",
    "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
+   "cl": "Jivraj K",
    "role": "Google GC",
    "active": true
   },
@@ -752,6 +752,27 @@
    "active": false
   },
   {
+   "gc": "Prajwal Alagawadi",
+   "gm": "Gaurav Mittal",
+   "cl": "Jivraj K",
+   "role": "Core GC",
+   "active": false
+  },
+  {
+   "gc": "Vaibhavi Waghmare",
+   "gm": "Gaurav Mittal",
+   "cl": "Jivraj K",
+   "role": "Core GC",
+   "active": false
+  },
+  {
+   "gc": "Manish rai",
+   "gm": "Gaurav Mittal",
+   "cl": "Jivraj K",
+   "role": "Core GC",
+   "active": false
+  },
+  {
    "gc": "HARSHIT SHARMA",
    "gm": "Maloo Pratibha",
    "cl": "Jivraj K",
@@ -797,7 +818,14 @@
    "gc": "tanushi dubey",
    "gm": "mohammed moin",
    "cl": "Jivraj K",
-   "role": "1-5K GL",
+   "role": "",
+   "active": false
+  },
+  {
+   "gc": "Chinu Garg",
+   "gm": "Priyanshu Nandan",
+   "cl": "Jivraj K",
+   "role": "Core GC",
    "active": false
   },
   {
@@ -854,6 +882,34 @@
    "gm": "Sahana Rajesh",
    "cl": "Jivraj K",
    "role": "Core GC",
+   "active": false
+  },
+  {
+   "gc": "Abhisehk Verma",
+   "gm": "Rajat Ragav",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": false
+  },
+  {
+   "gc": "komal kumari",
+   "gm": "Rajat Ragav",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": false
+  },
+  {
+   "gc": "sahithi vijayalakshmi",
+   "gm": "Rajat Ragav",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": false
+  },
+  {
+   "gc": "aayus kumar",
+   "gm": "Rajat Ragav",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
    "active": false
   },
   {
@@ -976,34 +1032,6 @@
    "active": false
   },
   {
-   "gc": "Abhisehk Verma",
-   "gm": "Vishnu Pradhan",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": false
-  },
-  {
-   "gc": "komal kumari",
-   "gm": "Vishnu Pradhan",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": false
-  },
-  {
-   "gc": "sahithi vijayalakshmi",
-   "gm": "Vishnu Pradhan",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": false
-  },
-  {
-   "gc": "aayus kumar",
-   "gm": "Vishnu Pradhan",
-   "cl": "Pratiksha Y",
-   "role": "Google GC",
-   "active": false
-  },
-  {
    "gc": "Tanisha Mangal",
    "gm": "Aakash Aakash",
    "cl": "Roopesh B",
@@ -1071,34 +1099,6 @@
    "gm": "Aaruni Vaidya",
    "cl": "Pratyush B",
    "role": "Revival GC",
-   "active": false
-  },
-  {
-   "gc": "Prajwal Alagawadi",
-   "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Vaibhavi Waghmare",
-   "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Manish rai",
-   "gm": "Gaurav Mittal",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Chinu Garg",
-   "gm": "Priyanshu Nandan",
-   "cl": "Roopesh B",
-   "role": "Core GC",
    "active": false
   },
   {
