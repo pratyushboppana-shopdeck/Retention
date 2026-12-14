@@ -115,13 +115,6 @@
    "active": true
   },
   {
-   "gc": "Shaik Rabbani",
-   "gm": "Aashirbad Sabat",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": true
-  },
-  {
    "gc": "Harshita Gupta",
    "gm": "Aashirbad Sabat",
    "cl": "Pratiksha Y",
@@ -521,6 +514,167 @@
    "active": true
   },
   {
+   "gc": "Mahima Shah",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Niyam Vinay Kuppast",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Ansh Thakral",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Shivon Bansal",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Harsh Pratapsingh",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Aisurya Priyadarshini",
+   "gm": "Vatsal Sharma",
+   "cl": "Pratiksha Y",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "Dev Mathur",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Shreya Yadav",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Vedant Mandwariya",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Manish Dhull",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Swati Singh",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Vishnu Aagal",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Dhruv Garg",
+   "gm": "Vipin Gautam",
+   "cl": "Roopesh B",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "Baivabhi Raj Gupta",
+   "gm": "Manav Bansal",
+   "cl": "",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Neha Rai",
+   "gm": "Manav Bansal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Akshaykumar Raut",
+   "gm": "Manav Bansal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Rittika Sahu",
+   "gm": "Manav Bansal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Tejas Mathurkar",
+   "gm": "Manav Bansal",
+   "cl": "",
+   "role": "Google GC",
+   "active": true
+  },
+  {
+   "gc": "Rupankar Chakraborty",
+   "gm": "Sannidhya Snehal",
+   "cl": "",
+   "role": "Core GC",
+   "active": true
+  },
+  {
+   "gc": "Shiva Kumar",
+   "gm": "Sannidhya Snehal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Sumukh Sonkusare",
+   "gm": "Sannidhya Snehal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Anuj Kumar",
+   "gm": "Sannidhya Snehal",
+   "cl": "",
+   "role": "1-5K GL",
+   "active": true
+  },
+  {
+   "gc": "Utpal Mishra",
+   "gm": "Sannidhya Snehal",
+   "cl": "",
+   "role": "Google GC",
+   "active": true
+  },
+  {
    "gc": "Epari Suchismita",
    "gm": "Aashirbad Sabat",
    "cl": "Pratiksha Y",
@@ -724,6 +878,13 @@
    "active": false
   },
   {
+   "gc": "Shaik Rabbani",
+   "gm": "Aashirbad Sabat",
+   "cl": "Pratiksha Y",
+   "role": "",
+   "active": false
+  },
+  {
    "gc": "Aitesam Khan",
    "gm": "Aastha Jha",
    "cl": "Pratiksha Y",
@@ -803,41 +964,6 @@
   {
    "gc": "mohd ayan",
    "gm": "SWASTIKA MAITY",
-   "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": false
-  },
-  {
-   "gc": "ANSH THAKRAL",
-   "gm": "Vatsal Sharma",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Mahima Shah",
-   "gm": "Vatsal Sharma",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "NIYAM VINAY KUPPAST",
-   "gm": "Vatsal Sharma",
-   "cl": "Pratiksha Y",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Shivon Bansal",
-   "gm": "Vatsal Sharma",
-   "cl": "Pratiksha Y",
-   "role": "1-5K GL",
-   "active": false
-  },
-  {
-   "gc": "harsh pratapsingh",
-   "gm": "Vatsal Sharma",
    "cl": "Pratiksha Y",
    "role": "1-5K GL",
    "active": false
@@ -1081,27 +1207,6 @@
    "active": false
   },
   {
-   "gc": "Vedant Mandwariya",
-   "gm": "Vipin gautam",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "SHREYA YADAV",
-   "gm": "Vipin gautam",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
-   "gc": "Dev Mathur",
-   "gm": "Vipin gautam",
-   "cl": "Roopesh B",
-   "role": "Core GC",
-   "active": false
-  },
-  {
    "gc": "sandip kumartripathy",
    "gm": "Vipin gautam",
    "cl": "Roopesh B",
@@ -1250,13 +1355,6 @@
   },
   {
    "gc": "Deepak Mourya",
-   "gm": "Md Azharul Imam",
-   "cl": "Jivraj K",
-   "role": "",
-   "active": false
-  },
-  {
-   "gc": "Swati Singh",
    "gm": "Md Azharul Imam",
    "cl": "Jivraj K",
    "role": "",
