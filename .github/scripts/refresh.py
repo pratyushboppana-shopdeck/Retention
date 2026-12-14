@@ -382,6 +382,61 @@ resolved AS (SELECT k.evt_key, k.role, COALESCE(b.person_id, IF(b.evt_key IS NUL
 gl AS (SELECT s.seller_id, gc.person_id golive_gc_id, gm.person_id golive_gm_id FROM sellers s
   LEFT JOIN resolved gc ON gc.evt_key=s.seller_id AND gc.role='GC' LEFT JOIN resolved gm ON gm.evt_key=s.seller_id AND gm.role='GM'),
 mygl AS (SELECT seller_id, MIN(start_date) gd, FORMAT_DATE('%G-W%V',MIN(start_date)) gw FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1 HAVING MIN(start_date)>=DATE '2025-12-29'),  -- 2026-W01 starts 29 Dec
+-- W3 OWNER (owner's rule, 2026-12-14). Retention responsibility follows an INTERNAL GC/GM
+-- reassignment: a seller handed to another GC between W0 and W3 is the new GC's to retain.
+-- Both ends are read from the SAME source -- card 18719's daily snapshot
+-- table_snapshots.seller_manager_mappings -- so a difference means that snapshot itself saw a
+-- handover, never a disagreement between two sources. Three rules make it safe:
+--   * DOMINANT GC over the week, not the GC on one day. The snapshot flickers: a one-day
+--     stand-in that reverts the next day. 40% of 2026-W47 sellers differ between "most days in
+--     W3" and "last day of W3", and a raw distinct-count says 66% of sellers changed GC in
+--     W0-W3 where the dominant rule says 15%.
+--   * BOTH ends required. growth_consultant_id is NULL on every snapshot row before 2026-10-14,
+--     so cohorts whose W0 or W3 week predates that keep the go-live GC from changeslogs.
+--   * INTERNAL moves only. A seller who is in revival, hypercare, churn or self-serve at W3
+--     stays with the go-live GC: the move IS the failure (those sellers retain at ~0%), so the
+--     receiving GC must not inherit a guaranteed miss.
+-- While W3 is still running the owner is read from the days elapsed so far, so an ongoing
+-- week's attribution is provisional in the same way its spend is.
+pocsnap AS (
+  SELECT seller_id, DATE(created_at) d, growth_consultant_id gcid, growth_manager_id gmid,
+         seller_account_status ast, seller_internal_status ist
+  FROM `table_snapshots.seller_manager_mappings`
+  WHERE DATE(created_at) >= DATE_SUB(CURRENT_DATE(), INTERVAL 150 DAY)
+    AND DATE(created_at) <= CURRENT_DATE()
+    AND REGEXP_CONTAINS(seller_id, r'^[0-9a-f]{24}$')),
+pocwin AS (
+  SELECT seller_id, DATE_TRUNC(gd,ISOWEEK) w0s, DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 6 DAY) w0e,
+         DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 21 DAY) w3s,
+         LEAST(DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 27 DAY), CURRENT_DATE()) w3e
+  FROM mygl),
+pocday AS (
+  SELECT w.seller_id, s.d, s.gcid, s.gmid, s.ast, s.ist,
+         s.d BETWEEN w.w0s AND w.w0e inw0, s.d BETWEEN w.w3s AND w.w3e inw3
+  FROM pocwin w JOIN pocsnap s ON s.seller_id=w.seller_id AND s.d BETWEEN w.w0s AND w.w3e),
+poc_gc0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gc3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gm0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gm3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+pocst AS (SELECT seller_id, ARRAY_AGG(STRUCT(ast,ist) ORDER BY d DESC LIMIT 1)[OFFSET(0)] r
+  FROM pocday WHERE inw3 GROUP BY 1),
+eff AS (
+  SELECT m.seller_id,
+    (st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) gc_moved,
+    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id, g3.id, gl.golive_gc_id) gc_id,
+    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND m0.id IS NOT NULL AND m3.id IS NOT NULL AND m3.id<>m0.id, m3.id, gl.golive_gm_id) gm_id,
+    gl.golive_gc_id prev_gc_id, gl.golive_gm_id prev_gm_id
+  FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
+    LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
+    LEFT JOIN poc_gm0 m0 ON m0.seller_id=m.seller_id LEFT JOIN poc_gm3 m3 ON m3.seller_id=m.seller_id
+    LEFT JOIN pocst st ON st.seller_id=m.seller_id),
 wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=1,v.marketing_spend,0)) s1, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=2,v.marketing_spend,0)) s2,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=3,v.marketing_spend,0)) s3, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=4,v.marketing_spend,0)) s4,
@@ -391,7 +446,7 @@ wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
 enr AS (SELECT w.gw, w.we, IF(w.s1>=3000,1,0) r1,IF(w.s2>=3000,1,0) r2,IF(w.s3>=3000,1,0) r3,IF(w.s4>=3000,1,0) r4,IF(w.s5>=3000,1,0) r5,IF(w.s6>=3000,1,0) r6,IF(w.s7>=3000,1,0) r7,
    NULLIF(TRIM(CONCAT(COALESCE(u1.first_name,''),' ',COALESCE(u1.last_name,''))),'') gc,
    NULLIF(TRIM(CONCAT(COALESCE(u2.first_name,''),' ',COALESCE(u2.last_name,''))),'') gm
-   FROM wk w LEFT JOIN gl ON gl.seller_id=w.seller_id LEFT JOIN nushop.users u1 ON gl.golive_gc_id=u1._id LEFT JOIN nushop.users u2 ON gl.golive_gm_id=u2._id)
+   FROM wk w LEFT JOIN eff ON eff.seller_id=w.seller_id LEFT JOIN nushop.users u1 ON eff.gc_id=u1._id LEFT JOIN nushop.users u2 ON eff.gm_id=u2._id)
 SELECT gw, MAX(we) we, 'GC' role, gc name, COUNT(*) n, SUM(r1) r1,SUM(r2) r2,SUM(r3) r3,SUM(r4) r4,SUM(r5) r5,SUM(r6) r6,SUM(r7) r7 FROM enr WHERE gc IS NOT NULL GROUP BY gw,gc
 UNION ALL
 SELECT gw, MAX(we) we, 'GM' role, gm name, COUNT(*) n, SUM(r1),SUM(r2),SUM(r3),SUM(r4),SUM(r5),SUM(r6),SUM(r7) FROM enr WHERE gm IS NOT NULL GROUP BY gw,gm
@@ -459,6 +514,61 @@ gl AS (SELECT s.seller_id, gc.person_id golive_gc_id, gm.person_id golive_gm_id 
   LEFT JOIN resolved gc ON gc.evt_key=s.seller_id AND gc.role='GC' LEFT JOIN resolved gm ON gm.evt_key=s.seller_id AND gm.role='GM'),
 mygl AS (SELECT seller_id, MIN(start_date) gd FROM nushop.gc_view_3 WHERE marketing_spend>1000 AND team_mapping='HIT' AND seller_id NOT IN (SELECT seller_id FROM late_ramp) GROUP BY 1
   HAVING DATE_TRUNC(MIN(start_date),ISOWEEK) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(),INTERVAL 3 MONTH),ISOWEEK)),
+-- W3 OWNER (owner's rule, 2026-12-14). Retention responsibility follows an INTERNAL GC/GM
+-- reassignment: a seller handed to another GC between W0 and W3 is the new GC's to retain.
+-- Both ends are read from the SAME source -- card 18719's daily snapshot
+-- table_snapshots.seller_manager_mappings -- so a difference means that snapshot itself saw a
+-- handover, never a disagreement between two sources. Three rules make it safe:
+--   * DOMINANT GC over the week, not the GC on one day. The snapshot flickers: a one-day
+--     stand-in that reverts the next day. 40% of 2026-W47 sellers differ between "most days in
+--     W3" and "last day of W3", and a raw distinct-count says 66% of sellers changed GC in
+--     W0-W3 where the dominant rule says 15%.
+--   * BOTH ends required. growth_consultant_id is NULL on every snapshot row before 2026-10-14,
+--     so cohorts whose W0 or W3 week predates that keep the go-live GC from changeslogs.
+--   * INTERNAL moves only. A seller who is in revival, hypercare, churn or self-serve at W3
+--     stays with the go-live GC: the move IS the failure (those sellers retain at ~0%), so the
+--     receiving GC must not inherit a guaranteed miss.
+-- While W3 is still running the owner is read from the days elapsed so far, so an ongoing
+-- week's attribution is provisional in the same way its spend is.
+pocsnap AS (
+  SELECT seller_id, DATE(created_at) d, growth_consultant_id gcid, growth_manager_id gmid,
+         seller_account_status ast, seller_internal_status ist
+  FROM `table_snapshots.seller_manager_mappings`
+  WHERE DATE(created_at) >= DATE_SUB(CURRENT_DATE(), INTERVAL 150 DAY)
+    AND DATE(created_at) <= CURRENT_DATE()
+    AND REGEXP_CONTAINS(seller_id, r'^[0-9a-f]{24}$')),
+pocwin AS (
+  SELECT seller_id, DATE_TRUNC(gd,ISOWEEK) w0s, DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 6 DAY) w0e,
+         DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 21 DAY) w3s,
+         LEAST(DATE_ADD(DATE_TRUNC(gd,ISOWEEK),INTERVAL 27 DAY), CURRENT_DATE()) w3e
+  FROM mygl),
+pocday AS (
+  SELECT w.seller_id, s.d, s.gcid, s.gmid, s.ast, s.ist,
+         s.d BETWEEN w.w0s AND w.w0e inw0, s.d BETWEEN w.w3s AND w.w3e inw3
+  FROM pocwin w JOIN pocsnap s ON s.seller_id=w.seller_id AND s.d BETWEEN w.w0s AND w.w3e),
+poc_gc0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gc3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gcid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gcid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gm0 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw0 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+poc_gm3 AS (SELECT seller_id, ARRAY_AGG(id ORDER BY n DESC, l DESC LIMIT 1)[OFFSET(0)] id FROM
+  (SELECT seller_id, gmid id, COUNT(*) n, MAX(d) l FROM pocday WHERE inw3 AND gmid IS NOT NULL GROUP BY 1,2) GROUP BY 1),
+pocst AS (SELECT seller_id, ARRAY_AGG(STRUCT(ast,ist) ORDER BY d DESC LIMIT 1)[OFFSET(0)] r
+  FROM pocday WHERE inw3 GROUP BY 1),
+eff AS (
+  SELECT m.seller_id,
+    (st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id) gc_moved,
+    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND g0.id IS NOT NULL AND g3.id IS NOT NULL AND g3.id<>g0.id, g3.id, gl.golive_gc_id) gc_id,
+    IF(st.r.ast='hit' AND NOT REGEXP_CONTAINS(LOWER(COALESCE(st.r.ist,'')), r'revival|hypercare|churn')
+      AND m0.id IS NOT NULL AND m3.id IS NOT NULL AND m3.id<>m0.id, m3.id, gl.golive_gm_id) gm_id,
+    gl.golive_gc_id prev_gc_id, gl.golive_gm_id prev_gm_id
+  FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
+    LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
+    LEFT JOIN poc_gm0 m0 ON m0.seller_id=m.seller_id LEFT JOIN poc_gm3 m3 ON m3.seller_id=m.seller_id
+    LEFT JOIN pocst st ON st.seller_id=m.seller_id),
 tasks AS (
   SELECT DISTINCT t.id, t.seller_id, t.type, t.sub_type, t.status, DATE(t.created_at,'Asia/Kolkata') cdate,
     -- GC / GM / KAE membership: see GC_IDS and the role constants above main() (owner, 2026-11-19)
@@ -554,8 +664,15 @@ sos AS (SELECT m.seller_id, COUNT(*) n_sos, SUBSTR(ANY_VALUE(r.comment),0,110) s
 SELECT m.seller_id,
   COALESCE(NULLIF(TRIM(sel.display_name),''),
            NULLIF(TRIM(CONCAT(COALESCE(sel.first_name,''),' ',COALESCE(sel.last_name,''))),'')) seller_name,
-  NULLIF(TRIM(CONCAT(COALESCE(u1.first_name,''),' ',COALESCE(u1.last_name,''))),'') golive_gc,
-  NULLIF(TRIM(CONCAT(COALESCE(u2.first_name,''),' ',COALESCE(u2.last_name,''))),'') golive_gm,
+  -- owner_*, not golive_*: the GC/GM the W3 outcome counts against. That is the go-live pair
+  -- unless the seller was handed to another core GC between W0 and W3 (see the W3 OWNER block).
+  NULLIF(TRIM(CONCAT(COALESCE(u1.first_name,''),' ',COALESCE(u1.last_name,''))),'') owner_gc,
+  NULLIF(TRIM(CONCAT(COALESCE(u2.first_name,''),' ',COALESCE(u2.last_name,''))),'') owner_gm,
+  -- the go-live pair is kept too: the roster names the GC that handed a seller over, and the
+  -- pre-live tab still attributes its call to the GC who took the seller live, not the W3 owner.
+  NULLIF(TRIM(CONCAT(COALESCE(u3.first_name,''),' ',COALESCE(u3.last_name,''))),'') golive_gc,
+  NULLIF(TRIM(CONCAT(COALESCE(u4.first_name,''),' ',COALESCE(u4.last_name,''))),'') golive_gm,
+  IF(eff.gc_moved,1,0) gc_moved,
   COALESCE(tx.n_block,0) n_open, COALESCE(tx.n_block_pending,0) n_pending, COALESCE(tx.ops,'') ops,
   COALESCE(tx.n_all,0) n_all,
   COALESCE(sos.n_sos,0) n_sos, COALESCE(sos.sos_text,'') sos_text,
@@ -566,10 +683,12 @@ SELECT m.seller_id,
   COALESCE(calls.n_att_7d,0) n_att_7d, COALESCE(calls.n_conn_7d,0) n_conn_7d,
   COALESCE(sel.seller_account_status,'') account_status, COALESCE(sel.seller_internal_status,'') internal_status
 FROM mygl m
-LEFT JOIN gl ON gl.seller_id=m.seller_id
+LEFT JOIN eff ON eff.seller_id=m.seller_id
 LEFT JOIN nushop.sellers sel ON sel._id=m.seller_id
-LEFT JOIN nushop.users u1 ON gl.golive_gc_id=u1._id
-LEFT JOIN nushop.users u2 ON gl.golive_gm_id=u2._id
+LEFT JOIN nushop.users u1 ON eff.gc_id=u1._id
+LEFT JOIN nushop.users u2 ON eff.gm_id=u2._id
+LEFT JOIN nushop.users u3 ON eff.prev_gc_id=u3._id
+LEFT JOIN nushop.users u4 ON eff.prev_gm_id=u4._id
 LEFT JOIN tx ON tx.seller_id=m.seller_id
 LEFT JOIN sos ON sos.seller_id=m.seller_id
 LEFT JOIN calls ON calls.seller_id=m.seller_id
@@ -583,8 +702,13 @@ def parse_gcgms(csv_text):
     """names[] + compact rows:
     [seller, gcIdx, gmIdx, nBlock, nBlockPending, ops, nSos, sosText, nAll, sellerName,
      nCalls, nConnected, lifetimeSpend, lastSpend 'YYYY-MM-DD' or '',
-     attAfterLastSpend, connAfterLastSpend, att7d, conn7d, accountStatus, internalStatus]
-    The two statuses are nushop.sellers' seller_account_status / seller_internal_status today."""
+     attAfterLastSpend, connAfterLastSpend, att7d, conn7d, accountStatus, internalStatus,
+     goliveGcIdx, gcMoved, goliveGmIdx]
+    The two statuses are nushop.sellers' seller_account_status / seller_internal_status today.
+    gcMoved=1 means the W3 owner is not the go-live GC (internal handover between W0 and W3).
+    gcIdx/gmIdx are always the OWNER -- the pair the retention counts against -- so nothing
+    downstream has to know about the handover; goliveGcIdx/goliveGmIdx keep the pair that took
+    the seller live, which is what the pre-live tab attributes its call to."""
     rows = list(csvmod.DictReader(io.StringIO(csv_text)))
     names, nidx, out = [], {}, []
 
@@ -597,7 +721,8 @@ def parse_gcgms(csv_text):
         return nidx[x]
 
     for r in rows:
-        gc, gm = ni(r.get("golive_gc")), ni(r.get("golive_gm"))
+        gc, gm = ni(r.get("owner_gc")), ni(r.get("owner_gm"))
+        glgc, glgm = ni(r.get("golive_gc")), ni(r.get("golive_gm"))
         if gc < 0 and gm < 0:
             continue                      # not selectable by GC or GM
         def gi(k):
@@ -611,7 +736,8 @@ def parse_gcgms(csv_text):
                     gi("n_calls"), gi("n_conn"), gi("lifetime_spend"),
                     (r.get("last_spend") or "").strip(),
                     gi("n_att_after"), gi("n_conn_after"), gi("n_att_7d"), gi("n_conn_7d"),
-                    (r.get("account_status") or "").strip(), (r.get("internal_status") or "").strip()])
+                    (r.get("account_status") or "").strip(), (r.get("internal_status") or "").strip(),
+                    glgc, gi("gc_moved"), glgm])
     return {"names": names, "rows": out}
 
 
@@ -1704,7 +1830,10 @@ def prelive_by_golive(pl, gcgms):
     sellers handed on after go-live (e.g. to Aaruni Vaidya's team or Self serve) belong to the GC who
     took them live. A seller with no go-live GC on record goes under NO_GOLIVE_GC."""
     nm = gcgms["names"]
-    gl = {r[0]: (nm[r[1]] if r[1] >= 0 else None, nm[r[2]] if r[2] >= 0 else None) for r in gcgms["rows"]}
+    # r[20]/r[22] are the GO-LIVE pair. r[1]/r[2] are the W3 owner, which is not what a
+    # pre-live call belongs to: only the go-live GC can have made it.
+    gl = {r[0]: (nm[r[20]] if len(r) > 20 and r[20] >= 0 else None,
+                 nm[r[22]] if len(r) > 22 and r[22] >= 0 else None) for r in gcgms["rows"]}
     gcs, gms, ci, mi = [], [], {}, {}
 
     def idx(v, arr, m):

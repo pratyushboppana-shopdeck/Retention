@@ -594,7 +594,7 @@
     <div class="drill-sub" id="clFoot" style="margin-top:8px"></div>
     <div class="fl-row" style="margin:22px 0 8px">
       <div class="drill-h3" style="margin:0 auto 0 0">Month-wise W1&ndash;W7 retention by CL
-        <span class="hint">&mdash; go-live month &times; week since go-live, by the CL of the go-live GC</span></div>
+        <span class="hint">&mdash; go-live month &times; week since go-live, by the CL of the owning GC</span></div>
       <span class="slaseg" id="clHmSel"></span>
       <span class="hmleg"><span class="hm-s">&bull; Strong</span><span class="hm-o">&bull; On track</span><span class="hm-w">&bull; Warning</span><span class="hm-x">&bull; Off track</span></span>
       <button class="gcexp" id="clHmCsv" type="button">Download CSV &#8595;</button>
@@ -615,7 +615,7 @@
         <span class="hint" id="gcgmSummary"></span></div>
     </div>
     <div class="gcgm-panel" style="margin-bottom:16px">
-      <div class="gcgm-head"><span>By CL of the go-live GC — low retention first</span><span class="gcgm-ctl"><select id="clSel"></select></span></div>
+      <div class="gcgm-head"><span>By CL of the owning GC — low retention first</span><span class="gcgm-ctl"><select id="clSel"></select></span></div>
       <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">CL</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="clRows"></tbody></table></div>
       <div class="gcgm-detail" id="clDetail"></div>
       <div style="margin-top:8px">
@@ -624,7 +624,7 @@
     </div>
     <div class="gcgm-cols">
       <div class="gcgm-panel">
-        <div class="gcgm-head"><span>By go-live GC — low retention first</span><span class="gcgm-ctl"><select id="gcSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
+        <div class="gcgm-head"><span>By owning GC — low retention first</span><span class="gcgm-ctl"><select id="gcSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
         <div id="gcClBanner" class="clbanner" style="display:none"></div>
         <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">GC</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="gcRows"></tbody></table></div>
         <div class="gcgm-detail" id="gcDetail"></div>
@@ -1470,7 +1470,10 @@ async function load(){
         nOpen:r[3],nPend:r[4],ops:r[5]||'',nSos:r[6],sos:r[7]||'',nAll:r[8]||0,sname:r[9]||'',
         calls:r[10]||0,conn:r[11]||0,spend:r[12]||0,
         lastSp:r[13]||'',attA:r[14]||0,connA:r[15]||0,att7:r[16]||0,conn7:r[17]||0,
-        astat:r[18]||'',istat:r[19]||''};});
+        astat:r[18]||'',istat:r[19]||'',
+        // gc/gm are always the OWNER the retention counts against. r[20]/r[22] keep the pair
+        // that took the seller live; moved=1 when the two differ (handover between W0 and W3).
+        prevGc:(r[20]>=0?nm[r[20]]:null),moved:!!r[21]};});
       GCGMS=by; GMINF=null;
     }
     DIAGBY={}; (window.DIAG||[]).forEach(d=>{DIAGBY[d.s]=d;});
@@ -3393,7 +3396,7 @@ function renderGcgm(){
 
   const overall=gcAgg.tot?(100*gcAgg.ret/gcAgg.tot).toFixed(1):'—';
   const cohort=[...gcgmSel.weeks].filter(w=>gcgmWkOk(w)).reduce((s,w)=>s+((window.COHORTN||{})[w]||0),0);
-  const cov=cohort?` of ${cohort} in the cohort (${(100*gcAgg.tot/cohort).toFixed(0)}% have a go-live GC)`:'';
+  const cov=cohort?` of ${cohort} in the cohort (${(100*gcAgg.tot/cohort).toFixed(0)}% have an owning GC)`:'';
   document.getElementById('gcgmSummary').textContent=(gcgmSel.metric
     ? `${nWk} mature week(s)${nLive?` + ${nLive} ongoing (W${gcgmSel.metric} spend so far)`:''} selected · ${gcAgg.tot} go-lives (GC-attributed)${cov} · overall W${gcgmSel.metric} retention ${overall}%`
     : `This week: ${nLive} go-live week(s), each at the week it is in now (spend so far) · ${gcAgg.tot} go-lives (GC-attributed)${cov} · retained so far ${overall}%`);
@@ -3468,6 +3471,7 @@ function renderSellerPanel(){
   document.getElementById('spSum').innerHTML=
     `<span><b>${all.length}</b> go-lives</span><span style="background:#dff0e5"><b>${nRet}</b> retained</span>`+
     `<span style="background:#f8dfdb"><b>${nNr}</b> not retained${nSoFar?` (${nSoFar} below ₹3k so far this week)`:''}</span>`+
+    (cnt(x=>x.moved)?`<span title="handed from their go-live GC to another core GC between W0 and W3; the W3 outcome follows the new GC">handed over <b>${cnt(x=>x.moved)}</b></span>`:'')+
     ['Active','Slowing','Paused','No spend yet'].map(a=>{const n=cnt(x=>x.act===a); return n?`<span>${a} <b>${n}</b></span>`:'';}).join('')+
     (m?'':[1,2,3,4,5,6,7].map(k=>{const n=cnt(x=>x.m===k&&!x.ret); return n?`<span>W${k} behind <b>${n}</b></span>`:'';}).join(''))+
     (out.length!==all.length?`<span>showing <b>${out.length}</b></span>`:'');
@@ -3487,7 +3491,7 @@ function renderSellerPanel(){
   document.getElementById('spRows').innerHTML=out.map((x,i)=>
     `<tr><td>${i+1}</td><td class="snm" title="${esc(x.sname||'')}">${esc(x.sname||'—')}</td>`+
     `<td><code style="font-size:11px">${esc(x.sid)}</code></td>`+
-    `<td>${esc(x.gc||'—')}</td><td>${esc(x.w)}</td>`+
+    `<td>${esc(x.gc||'—')}${x.moved&&x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="Handed over between W0 and W3 — the W3 outcome counts against the GC holding the seller at W3, not the one who took them live">&larr; from ${esc(x.prevGc)}</span>`:''}</td><td>${esc(x.w)}</td>`+
     `<td>${outcome(x)}</td><td><span class="flag ${SP_ACT_CLS[x.act]}">${x.act}</span></td>`+
     `<td class="spst">${stCell(x.astat)}</td><td class="spst">${stCell(x.istat)}</td>`+
     `<td class="num" title="${esc(x.cw)}${x.live&&!x.ret?' (ongoing) · spend so far · ₹'+(3000-x.wsp).toLocaleString()+' short of 3k':''}">\u20B9${Math.round(x.wsp).toLocaleString('en-IN')}`+
@@ -3501,7 +3505,7 @@ function renderSellerPanel(){
   const hasSt=all.some(x=>x.astat||x.istat);
   document.querySelectorAll('#spTable .spst').forEach(c=>c.style.display=hasSt?'':'none');
   const withOpen=out.filter(x=>x.nPend>0).length;
-  document.getElementById('spNote').textContent=`${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
+  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3: the go-live GC, unless the seller was handed to another core GC between W0 and W3 (those rows say "← from"). Both ends are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026 — earlier go-live weeks keep the go-live GC. A seller who is in revival, hypercare, churn or self-serve at W3 also stays with the go-live GC: the move is the outcome, not a handover. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
   panel.style.display='block';
 }
 document.getElementById('clShowAll').addEventListener('click',()=>{
@@ -4263,12 +4267,12 @@ function buildClsc(){
   const pend=RET.pending||[];
   foot.innerHTML='<b>Windows</b> &mdash; W3 retention: go-live week'+(w.length>1?'s '+esc(w[0])+'&ndash;'+esc(w[w.length-1]):w.length?' '+esc(w[0]):'s: none')+
     ' &mdash; the cohorts whose W3 fell in this window, i.e. went live 3 weeks earlier'+(pend.length?'; '+esc(pend.join(', '))+' still in W3 (ends '+fd(dayShift(isoMonday(pend[pend.length-1]),27))+'), not counted yet':'')+
-    ', by the CL of the go-live GC; GM rows use the go-live GM. '+
+    ', by the CL of the owning GC; GM rows use the owning GM. '+
     'Task SLA, stuck, connect and call quality: '+fd(W.a)+'&ndash;'+fd(W.b)+(SLA.short?' (task data starts '+esc(SLA.from)+')':'')+', by each GC&rsquo;s CL today. '+
     'Pre-live video: go-lives '+(PL.a?fd(PL.a)+'&ndash;'+fd(PL.b):'—')+(PL.short?' (pre-live data only starts '+esc(PL.from)+')':'')+', by the GC/GM assigned at go-live. '+
     '<b>▲▼</b> = percentage-point change against the '+(W.label?'same number of '+(clSt.lvl==='week'?'weeks':'months')+' just before ('+fd(W.pa)+'&ndash;'+fd(W.pb)+')':W.prevLen+' days before')+'; blank where either side is too thin or the data does not reach back '+
     '(&lt;5 go-lives, &lt;10 tasks or calls). CL comes from card 12101 (HITS Team Mapping Validation, as of '+esc(TEAMMAP.fetched||'—')+'). '+
-    'Only the three CLs are shown and All CLs is their sum; go-lives whose go-live GC sits outside them (or who had no GC at go-live) are left out. '+
+    'Only the three CLs are shown and All CLs is their sum; go-lives whose owning GC sits outside them (or who had no GC) are left out. '+
     'Click a CL to see its GMs, worst task SLA first.';
 }
 // ---- month-wise W1-W7 retention heatmap per CL ----
@@ -4319,7 +4323,7 @@ function buildClHeat(){
     return h+'</tbody></table></div></div>'; }).join('');
   document.getElementById('clHeatFoot').innerHTML=
     '<b>Retention</b> = marketing spend &ge; &#8377;3,000 in that week after go-live (go-live = first ISO week over &#8377;1,000, HIT, Dec 2025 onward), '+
-    'by the CL of the GC the seller had at go-live; All CLs is the three CLs together (go-lives without a go-live GC, or outside the three CLs, are not counted). '+
+    'by the CL of the owning GC; All CLs is the three CLs together (go-lives without an owning GC, or outside the three CLs, are not counted). '+
     'Months follow the go-live ISO week. &mdash; = some go-live week in that month has not finished that week yet. '+
     '<b>Colour</b>: a CL against All CLs for the same month and week, and All CLs against its own average for that week over the last 6 months that have it &mdash; '+
     'Strong &ge; +5 pp, On track &minus;3 to +5 pp, Warning &minus;8 to &minus;3 pp, Off track below &minus;8 pp; grey = under '+MIX_MIN_N+' go-lives. '+
@@ -5125,7 +5129,8 @@ function buildPrelive(){
     'so a call on the 29th for a seller who goes live on the 4th shows up on the 4th. Sellers who had a call but never went live are not in this view. '+
     'The loss is at link creation, not on the call &mdash; once a session exists the seller joins nearly every time. '+
     'The newest day or two read low: the canonical go-live needs the seller&rsquo;s ISO week to clear &#8377;1,000. '+
-    '<b>GC/GM is the one assigned at go-live</b> (rebuilt from the assignment change log, as on the GC &amp; GM retention tab), so a seller later handed to another team still counts against the GC who took them live; '+
+    '<b>GC/GM is the one assigned at go-live</b> (rebuilt from the assignment change log), so a seller later handed to another team still counts against the GC who took them live. '+
+    'This tab is about the pre-live call, which only the go-live GC can have made, so it does NOT follow the W0&ndash;W3 handover rule the GC &amp; GM retention tab uses; '+
     '&ldquo;No go-live GC&rdquo; = no GC on record at go-live.';
   buildPlSellers();
 }
