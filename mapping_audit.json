@@ -1,22 +1,49 @@
 {
- "generatedAt": "2026-12-18T03:23:57+00:00",
+ "generatedAt": "2026-12-19T03:22:40+00:00",
  "window_days": 7,
  "people": [
   {
    "name": "Raj Rajak",
    "email": "raj.rajak@shopdeck.com",
    "role": "growth-consultant,admin",
-   "tasks": 447,
-   "sellers": 47,
+   "tasks": 433,
+   "sellers": 46,
    "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Manish Dhull",
+   "email": "manish.dhull@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 203,
+   "sellers": 19,
+   "last_task": "2026-12-19",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "SUMUKH SONKUSARE",
    "email": "sumukh.sonkusare@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 165,
+   "tasks": 168,
    "sellers": 21,
+   "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Epari Suchismita",
+   "email": "epari.suchismita@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 293,
+   "sellers": 41,
+   "last_task": "2026-12-19",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Mohd Asif",
+   "email": "mohd.asif@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 518,
+   "sellers": 45,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -24,35 +51,17 @@
    "name": "Sarah Taliyath",
    "email": "sarah.taliyath@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 2,
+   "tasks": 5,
    "sellers": 1,
-   "last_task": "2026-12-17",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Epari Suchismita",
-   "email": "epari.suchismita@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 333,
-   "sellers": 49,
-   "last_task": "2026-12-17",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Mohd Asif",
-   "email": "mohd.asif@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 579,
-   "sellers": 47,
-   "last_task": "2026-12-18",
+   "last_task": "2026-12-19",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "Rittika Sahu",
    "email": "rittika.sahu@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 173,
-   "sellers": 19,
+   "tasks": 178,
+   "sellers": 18,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -60,44 +69,8 @@
    "name": "Neha Rai",
    "email": "neha.rai@shopdeck.com",
    "role": "admin,growth-consultant",
-   "tasks": 133,
+   "tasks": 129,
    "sellers": 19,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Baivabhi Raj Gupta",
-   "email": "baivabhi.gupta@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 167,
-   "sellers": 20,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Vishnu Aagal",
-   "email": "vishnu.aagal@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 101,
-   "sellers": 17,
-   "last_task": "2026-12-17",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Manish Dhull",
-   "email": "manish.dhull@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 188,
-   "sellers": 19,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Akshaykumar Raut",
-   "email": "akshay.raut@shopdeck.com",
-   "role": "admin,growth-consultant",
-   "tasks": 147,
-   "sellers": 21,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -105,17 +78,26 @@
    "name": "Soumik Dutta",
    "email": "soumik.dutta@shopdeck.com",
    "role": "admin,growth-consultant",
-   "tasks": 655,
-   "sellers": 54,
-   "last_task": "2026-12-18",
+   "tasks": 675,
+   "sellers": 55,
+   "last_task": "2026-12-19",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "SUJAL YADAV",
    "email": "sujal.yadav@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 5133,
-   "sellers": 1123,
+   "tasks": 5470,
+   "sellers": 1160,
+   "last_task": "2026-12-19",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Akshaykumar Raut",
+   "email": "akshay.raut@shopdeck.com",
+   "role": "admin,growth-consultant",
+   "tasks": 153,
+   "sellers": 21,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -123,9 +105,9 @@
    "name": "Swati Singh",
    "email": "swati.singh@shopdeck.com",
    "role": "admin,growth-consultant",
-   "tasks": 101,
-   "sellers": 16,
-   "last_task": "2026-12-18",
+   "tasks": 116,
+   "sellers": 18,
+   "last_task": "2026-12-19",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
@@ -141,8 +123,8 @@
    "name": "Amrit Raj",
    "email": "amrit.raj@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 5,
-   "sellers": 3,
+   "tasks": 2,
+   "sellers": 2,
    "last_task": "2026-12-17",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -150,44 +132,17 @@
    "name": "Ipsita priyadarshini",
    "email": "ipsita.priyadarshini@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 111,
-   "sellers": 19,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Gautam Mishra",
-   "email": "gautam.mishra@shopdeck.com",
-   "role": "admin,growth-consultant",
-   "tasks": 591,
-   "sellers": 39,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "MEHUL BHAGAT",
-   "email": "mehul.b@blitzscale.co",
-   "role": "admin,growth-consultant",
-   "tasks": 277,
-   "sellers": 20,
-   "last_task": "2026-12-18",
-   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
-  },
-  {
-   "name": "Pratyush Pandey",
-   "email": "pratyush.pandey@shopdeck.com",
-   "role": "admin,growth-consultant",
-   "tasks": 686,
-   "sellers": 49,
-   "last_task": "2026-12-17",
+   "tasks": 112,
+   "sellers": 18,
+   "last_task": "2026-12-19",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
    "name": "ANUJ KUMAR",
    "email": "anuj.kumar@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 197,
-   "sellers": 27,
+   "tasks": 198,
+   "sellers": 26,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
@@ -195,7 +150,52 @@
    "name": "Rupankar Chakraborty",
    "email": "rupankar@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 151,
+   "tasks": 150,
+   "sellers": 18,
+   "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "MEHUL BHAGAT",
+   "email": "mehul.b@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 321,
+   "sellers": 23,
+   "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Gautam Mishra",
+   "email": "gautam.mishra@shopdeck.com",
+   "role": "admin,growth-consultant",
+   "tasks": 614,
+   "sellers": 39,
+   "last_task": "2026-12-19",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Pratyush Pandey",
+   "email": "pratyush.pandey@shopdeck.com",
+   "role": "admin,growth-consultant",
+   "tasks": 683,
+   "sellers": 49,
+   "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Shiva Kumar",
+   "email": "shiva.kumar@shopdeck.com",
+   "role": "admin,growth-consultant",
+   "tasks": 180,
+   "sellers": 21,
+   "last_task": "2026-12-18",
+   "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
+  },
+  {
+   "name": "Vishnu Aagal",
+   "email": "vishnu.aagal@blitzscale.co",
+   "role": "admin,growth-consultant",
+   "tasks": 112,
    "sellers": 19,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
@@ -204,17 +204,17 @@
    "name": "Amit Anant",
    "email": "amit.anant@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 5,
+   "tasks": 3,
    "sellers": 1,
    "last_task": "2026-12-13",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   },
   {
-   "name": "Shiva Kumar",
-   "email": "shiva.kumar@shopdeck.com",
+   "name": "Baivabhi Raj Gupta",
+   "email": "baivabhi.gupta@blitzscale.co",
    "role": "admin,growth-consultant",
-   "tasks": 183,
-   "sellers": 21,
+   "tasks": 166,
+   "sellers": 20,
    "last_task": "2026-12-18",
    "issue": "GC not on card 12101 (team/GM/CL show Unmapped)"
   }
