@@ -545,7 +545,6 @@
     <button class="tab active" type="button" data-view="curve">Retention curve</button>
     <button class="tab" type="button" data-view="offers">Offers</button>
     <button class="tab" type="button" data-view="ramp">Spend ramp</button>
-    <button class="tab" type="button" data-view="clsc">CL scorecard</button>
     <button class="tab" type="button" data-view="gcgm">GC &amp; GM retention</button>
     <button class="tab" type="button" data-view="unassign">Unassignments &amp; moves</button>
     <button class="tab" type="button" data-view="slaGC">GC task SLA</button>
@@ -576,33 +575,6 @@
     <details class="sumdefs" id="sumDefs"><summary>How each metric is measured, and the cut used for the W3 gap</summary><div id="sumDefsBody"></div></details>
   </div>
 
-  <div class="card" id="clCard" style="display:none">
-    <div class="fl-row" style="margin:0 0 10px">
-      <div class="drill-h3" style="margin:0 auto 0 0">CL scorecard
-        <span class="hint">&mdash; retention, servicing and pre-live adoption for each CL on one page</span></div>
-      <span class="slaseg" id="clLvl">
-        <button type="button" data-v="week" class="on">Year-week</button>
-        <button type="button" data-v="month">Month</button>
-      </span>
-      <span style="display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)">Custom
-        <input type="date" id="clFrom"> to <input type="date" id="clTo"></span>
-      <button class="gcexp" id="clCsvBtn">Download CSV &#8595;</button>
-    </div>
-    <div class="fl-row" style="margin:0 0 12px;align-items:center"><div class="wkwrap" id="clPer"></div>
-      <span id="clPerHint" style="font-size:11.5px;color:var(--faint)"></span></div>
-    <div class="tablewrap" style="max-height:none"><table class="sla cltab" id="clTable"></table></div>
-    <div class="drill-sub" id="clFoot" style="margin-top:8px"></div>
-    <div class="fl-row" style="margin:22px 0 8px">
-      <div class="drill-h3" style="margin:0 auto 0 0">Month-wise W1&ndash;W7 retention by CL
-        <span class="hint">&mdash; go-live month &times; week since go-live, by the CL of the owning GC</span></div>
-      <span class="slaseg" id="clHmSel"></span>
-      <span class="hmleg"><span class="hm-s">&bull; Strong</span><span class="hm-o">&bull; On track</span><span class="hm-w">&bull; Warning</span><span class="hm-x">&bull; Off track</span></span>
-      <button class="gcexp" id="clHmCsv" type="button">Download CSV &#8595;</button>
-    </div>
-    <div id="clHeat"></div>
-    <div class="drill-sub" id="clHeatFoot" style="margin-top:8px"></div>
-  </div>
-
   <div class="card" id="gcgmCard">
     <div class="gcgm-filters">
       <div class="fl-row"><span class="fl-label">Go-live month</span><span id="gcgmMonths"></span>
@@ -614,25 +586,15 @@
         <label style="font-size:12px;color:var(--muted)" title="Count go-live weeks that are IN their selected retention week right now, judged on spend so far (e.g. W41 at W3 this week). Retention for those reads low until the week closes."><input type="checkbox" id="gcgmLive" checked> incl. ongoing week (spend so far)</label>
         <span class="hint" id="gcgmSummary"></span></div>
     </div>
-    <div class="gcgm-panel" style="margin-bottom:16px">
-      <div class="gcgm-head"><span>By CL of the owning GC — low retention first</span><span class="gcgm-ctl"><select id="clSel"></select></span></div>
-      <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">CL</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="clRows"></tbody></table></div>
-      <div class="gcgm-detail" id="clDetail"></div>
-      <div style="margin-top:8px">
-        <button type="button" class="gcexp" id="clShowAll" style="display:none">Show every GC and GM &#9662;</button>
-      </div>
-    </div>
     <div class="gcgm-cols">
       <div class="gcgm-panel">
         <div class="gcgm-head"><span>By owning GC — low retention first</span><span class="gcgm-ctl"><select id="gcSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
-        <div id="gcClBanner" class="clbanner" style="display:none"></div>
         <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">GC</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="gcRows"></tbody></table></div>
         <div class="gcgm-detail" id="gcDetail"></div>
       </div>
       <div class="gcgm-panel">
         <div class="gcgm-head"><span>By go-live GM — low retention first</span><span class="gcgm-ctl"><select id="gmSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
-        <div id="gmClBanner" class="clbanner" style="display:none"></div>
-        <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">GM</th><th rowspan="2">CL</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="gmRows"></tbody></table></div>
+        <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">GM</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="gmRows"></tbody></table></div>
         <div class="gcgm-detail" id="gmDetail"></div>
       </div>
     </div>
@@ -671,7 +633,6 @@
     <div class="controls" style="gap:14px">
       <span class="mixfg"><span class="mixfl">Period</span>
         <span class="slaseg" id="mvGrain"><button type="button" data-v="week" class="on">Year-week</button><button type="button" data-v="month">Month</button></span></span>
-      <span class="mixfg"><span class="mixfl">Sellers</span><span class="slaseg" id="mvCl"></span></span>
       <button type="button" class="mbtn" id="mvCsv">Download CSV</button>
     </div>
     <div class="chart-box" style="height:300px"><canvas id="mvChart" role="img" aria-label="Sellers moved to self serve, revival, hypercare, churn and deactivated, stacked by period."></canvas></div>
@@ -688,7 +649,6 @@
       <div class="fl-row"><span class="fl-label">Attribute to</span>
         <button class="mbtn on" id="unByGc" type="button">GC</button>
         <button class="mbtn" id="unByGm" type="button">GM</button>
-        <button class="mbtn" id="unByCl" type="button" title="GC rows rolled up to the GC's CL">CL</button>
         <span class="fl-label" style="min-width:52px;margin-left:10px">Period</span>
         <button class="mbtn on" id="unPerWk" type="button">Year-week</button>
         <button class="mbtn" id="unPerMo" type="button">Month</button>
@@ -944,7 +904,6 @@
     <span class="slaseg" id="gcRoleSeg">
       <button type="button" data-v="gc" class="on">By GC</button>
       <button type="button" data-v="gm">By GM</button>
-      <button type="button" data-v="cl">By CL</button>
     </span>
     <span class="slaseg" id="gcSortSeg">
       <button type="button" data-s="adh" class="on">Worst adherence</button>
@@ -996,14 +955,12 @@
         <button type="button" data-b="week">Week</button>
         <button type="button" data-b="gc">GC</button>
         <button type="button" data-b="gm">GM</button>
-        <button type="button" data-b="cl">CL</button>
       </span>
       <span class="slaseg" id="plOver" style="display:none" title="Break each GC/GM down by go-live day or week">
         <button type="button" data-o="total" class="on">Total</button>
         <button type="button" data-o="day">&times; Day</button>
         <button type="button" data-o="week">&times; Week</button>
       </span>
-      <select id="plCl" style="font:inherit;font-size:12px;max-width:160px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:#fff"></select>
       <select id="plGc" style="font:inherit;font-size:12px;max-width:160px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:#fff"></select>
       <select id="plGm" style="font:inherit;font-size:12px;max-width:160px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:#fff"></select>
       <label style="font-size:12px;color:var(--muted);margin-left:10px">
@@ -1035,8 +992,6 @@
       </span>
       <label style="font-size:12px;color:var(--muted);margin-left:12px">Team
         <select id="trTeam" style="margin-left:5px"></select></label>
-      <label style="font-size:12px;color:var(--muted);margin-left:10px">CL
-        <select id="trCl" style="margin-left:5px"></select></label>
       <label style="font-size:12px;color:var(--muted);margin-left:10px">GM
         <select id="trGm" style="margin-left:5px"></select></label>
       <label style="font-size:12px;color:var(--muted);margin-left:10px">GC
@@ -2962,10 +2917,8 @@ function setView(v){
   document.getElementById('gcgmCard').style.display=v==='gcgm'?'block':'none';
   document.getElementById('rampCard').style.display=v==='ramp'?'block':'none';
   if(v==='ramp') buildRamp();
-  document.getElementById('clCard').style.display=v==='clsc'?'block':'none';
   document.getElementById('sumCard').style.display=v==='summary'?'block':'none';
   if(v==='summary') buildSummary();
-  if(v==='clsc'){ buildClsc(); buildClHeat(); }
   document.getElementById('unCard').style.display=v==='unassign'?'block':'none';
   document.getElementById('mvCard').style.display=v==='unassign'?'block':'none';
   if(v==='unassign') buildMoves();
@@ -3059,9 +3012,7 @@ function buildMoves(){
     document.getElementById('mvTable').innerHTML=''; return; }
   if(!mvInit){
     mvInit=true;
-    const cls=['All'].concat(CL_ORDER);
-    document.getElementById('mvCl').innerHTML=cls.map(c=>'<button type="button" data-v="'+esc(c)+'"'+(c==='All'?' class="on"':'')+'>'+(c==='All'?'All HIT':esc(c))+'</button>').join('');
-    [['mvGrain','grain'],['mvCl','cl']].forEach(([id,k])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+    [['mvGrain','grain']].forEach(([id,k])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
       mvSt[k]=b.dataset.v; document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); mvPaint(); })));
     document.getElementById('mvCsv').addEventListener('click',()=>{
       const q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
@@ -3081,7 +3032,6 @@ function buildUn(){
       allId:'unAll',clearId:'unClear',onChange:renderUn});
     document.getElementById('unByGc').addEventListener('click',()=>{unSt.role='GC';renderUn();});
     document.getElementById('unByGm').addEventListener('click',()=>{unSt.role='GM';renderUn();});
-    document.getElementById('unByCl').addEventListener('click',()=>{unSt.role='CL';renderUn();});
     document.getElementById('unPerWk').addEventListener('click',()=>{unSt.period='week';renderUn();});
     document.getElementById('unPerMo').addEventListener('click',()=>{unSt.period='month';renderUn();});
     document.querySelectorAll('#unPersonTable th[data-uk]').forEach(th=>th.addEventListener('click',()=>{
@@ -3094,7 +3044,7 @@ function buildUn(){
 let UNVIEW=[];
 function renderUn(){
   const N=UNAS.names;
-  ['GC','GM','CL'].forEach(k=>document.getElementById('unBy'+k[0]+k[1].toLowerCase()).classList.toggle('on',unSt.role===k));
+  ['GC','GM'].forEach(k=>document.getElementById('unBy'+k[0]+k[1].toLowerCase()).classList.toggle('on',unSt.role===k));
   ['unPerWk','unPerMo'].forEach(id=>document.getElementById(id).classList.toggle('on',
     (id==='unPerWk')===(unSt.period==='week')));
   document.getElementById('unRoleLbl').textContent=unSt.role;
@@ -3193,7 +3143,7 @@ function setupGcgmFilters(){
   [['spShow','show'],['spAct','act']].forEach(([id,k])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
     spSt[k]=b.dataset.v; document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); renderSellerPanel(); })));
   document.getElementById('spStat').addEventListener('change',e=>{ spSt.stat=e.target.value; renderSellerPanel(); });
-  ['gc','gm','cl'].forEach(k=>document.getElementById(k+'Sel').addEventListener('change',e=>gcgmPick(k,e.target.value)));
+  ['gc','gm'].forEach(k=>document.getElementById(k+'Sel').addEventListener('change',e=>gcgmPick(k,e.target.value)));
   // default: latest month whose every week is already W3-mature (a complete month)
   const byMonth={}; weeks.forEach(w=>{(byMonth[wkMonthKey(w)]=byMonth[wkMonthKey(w)]||[]).push(w);});
   const fullMature=Object.keys(byMonth).map(Number).filter(k=>byMonth[k].every(w=>GCGM.weeks[w]>3)).sort((a,b)=>a-b);
@@ -3202,7 +3152,7 @@ function setupGcgmFilters(){
 }
 // GC, GM and CL are alternate views of the same go-lives, so picking one clears the other two
 function gcgmPick(k,val){
-  ['gc','gm','cl'].forEach(o=>{ if(o===k) gcgmSel[o]=val; else if(val!=='All') gcgmSel[o]='All';
+  ['gc','gm'].forEach(o=>{ if(o===k) gcgmSel[o]=val; else if(val!=='All') gcgmSel[o]='All';
     document.getElementById(o+'Sel').value=gcgmSel[o]; });
   renderGcgm();
 }
@@ -3343,53 +3293,13 @@ function renderGcgm(){
   document.querySelectorAll('#gcgmWeeks .wkchip').forEach(c=>c.classList.toggle('on',gcgmSel.weeks.has(c.dataset.w)));
   const weeks=Object.keys(GCGM.weeks);
   document.querySelectorAll('#gcgmMonths .mbtn').forEach(b=>{const wks=weeks.filter(w=>wkMonthKey(w)==+b.dataset.mk); b.classList.toggle('on',wks.length&&wks.every(w=>gcgmSel.weeks.has(w)));});
-  // CL rows are the GC rows relabelled by the go-live GC's CL (team_mapping.json), so they sum exactly
-  renderRank(GCGM.gc.map(r=>[r[0],clOf(r[1],'')].concat(r.slice(2))).filter(r=>r[1]),'clRows','clDetail','cl',document.getElementById('clSel'));
 
-  // Picking a CL narrows BOTH rankings to that CL's people -- a GC through their own sheet row,
-  // a GM through the CL their GCs sit under. The CL table itself keeps every CL, so the click
-  // reads as a filter rather than the table vanishing. "Show every GC and GM" overrides it
-  // without clearing the selection, so the CL stays highlighted and the seller list below
-  // still belongs to that CL.
-  const clSelected = (gcgmSel.cl && gcgmSel.cl!=='All') ? gcgmSel.cl : null;
-  const clPick = gcgmSel.showAllRanks ? null : clSelected;
-  const gcSource = clPick ? GCGM.gc.filter(r=>clOf(r[1],'')===clPick) : GCGM.gc;
-  const gmSource = clPick ? GCGM.gm.filter(r=>clOf('',r[1])===clPick) : GCGM.gm;
+  // No CL layer (owner, 2026-12-22): teams are GM -> GCs only, so the rankings are never narrowed by CL.
+  const gcSource = GCGM.gc, gmSource = GCGM.gm;
   const gcAgg=renderRank(gcSource,'gcRows','gcDetail','gc',document.getElementById('gcSel'));
-  const gmAgg=renderRank(gmSource,'gmRows','gmDetail','gm',document.getElementById('gmSel'),{clCol:true});
+  const gmAgg=renderRank(gmSource,'gmRows','gmDetail','gm',document.getElementById('gmSel'));
 
-  // The denominator is the people with a go-live in the SELECTED weeks -- what the table is
-  // actually ranking -- not everyone who has ever sat under this CL. Counting the latter read
-  // as "2 of 44 GCs (42 below the 5 go-live cut)" when only 12 of those 44 had a W46 go-live
-  // at all: 10 were under the cut, the other 32 simply had none. aggRole's key count is already
-  // that population, so renderRank hands it back as n_people.
-  const banner=(id,rowsId,source,noun,agg)=>{
-    const ban=document.getElementById(id);
-    if(!clPick){ ban.style.display='none'; ban.innerHTML=''; return; }
-    const live=(agg&&agg.n_people)||0;
-    const ever=new Set(source.map(r=>r[1])).size;
-    const shown=document.querySelectorAll('#'+rowsId+' tr:not(.ovr)').length;
-    const hid=Math.max(0,live-shown), none=Math.max(0,ever-live);
-    const wks=gcgmSel.weeks.size===1?'week':'weeks';
-    ban.innerHTML=`Showing <b>${shown}</b> of <b>${live}</b> ${noun}${live===1?'':'s'} with a go-live in the selected ${wks} under <b>${esc(clPick)}</b>`+
-      (hid>0?` <span style="color:var(--muted)">(${hid} below the 5 go-live cut)</span>`:'')+
-      (none>0?` <span style="color:var(--muted)" title="under ${esc(clPick)} in the roster, but no go-live in the selected ${wks}">· ${none} with no go-live</span>`:'')+
-      `<button type="button" data-clclear="1">Clear CL ✕</button>`;
-    ban.style.display='flex';
-    ban.querySelector('[data-clclear]').addEventListener('click',e=>{e.stopPropagation(); gcgmPick('cl','All');});
-  };
-  banner('gcClBanner','gcRows',gcSource,'GC',gcAgg);
-  banner('gmClBanner','gmRows',gmSource,'GM',gmAgg);
 
-  // the collapsible override under the CL table
-  const tog=document.getElementById('clShowAll');
-  if(tog){
-    tog.style.display = clSelected ? 'inline-flex' : 'none';
-    tog.classList.toggle('on', !!gcgmSel.showAllRanks);
-    tog.innerHTML = gcgmSel.showAllRanks
-      ? 'Showing every GC and GM &#9652;'
-      : 'Show every GC and GM &#9662;';
-  }
   const sel=[...gcgmSel.weeks];
   const nWk=sel.filter(w=>gcgmM(w)&&GCGM.weeks[w]>gcgmM(w)).length;
   const nLive=sel.filter(w=>gcgmOngoing(w)&&gcgmWkOk(w)).length;
@@ -3517,9 +3427,6 @@ function renderSellerPanel(){
   document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet, and the GM is always that GC's manager on it. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
   panel.style.display='block';
 }
-document.getElementById('clShowAll').addEventListener('click',()=>{
-  gcgmSel.showAllRanks=!gcgmSel.showAllRanks; renderGcgm();
-});
 document.getElementById('spCsv').addEventListener('click',()=>{
   if(!SPROWS.length) return; const B=window.BUCKETS||[];
   const q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
@@ -4101,285 +4008,11 @@ function slaDownload(){
 }
 
 
-// ================= TAB: CL scorecard =================
-// One row per CL, each metric over its own natural window, with the change against the
-// window before it. Click a CL to open its GMs underneath.
-//  - W3 retention: the last N go-live weeks whose W3 is complete, CL of the go-live GC
-//    (GM rows: the go-live GM, placed under the CL most of that GM's GCs sit under)
-//  - task SLA / connect / call quality: the last N*7 days ending yesterday, CL of the GC today
-//  - pre-live adoption: go-lives in the last N*7 days ending D-2 (the newest days read low)
-// lvl = week | month; sel = [first, last] period index into clPeriods(lvl); from/to = custom range
-const clSt={lvl:'week', sel:null, anchor:null, open:null, from:'', to:'', hm:'All CLs'};
-// Only the three CLs are shown (owner, 2026-10-26); these buckets stay out of the rows and the total.
-const CL_HIDE=new Set(['(no CL)','Unmapped','Pratyush B']);
-const clShown=k=>!!k&&!CL_HIDE.has(k);
-const clPick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>clShown(k)));
+// ISO-week helpers (were in the removed CL scorecard block; the moves card and curve use them)
 function clWkOf(day){ const d=new Date(day+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));
   const y=d.getUTCFullYear(); return y+'-W'+String(1+Math.floor((d-Date.UTC(y,0,1))/864e5/7)).padStart(2,'0'); }
-function clMonthStart(day,n){ const d=new Date(day.slice(0,7)+'-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); }
-// every week (last 26) or month (Dec 2025 on) through the current one, oldest first
-function clPeriods(lvl){
-  const t=istToday(), out=[];
-  if(lvl==='week'){
-    const mon=dayShift(t,-((new Date(t+'T00:00:00Z').getUTCDay()+6)%7));
-    for(let i=25;i>=0;i--){ const a=dayShift(mon,-7*i), w=clWkOf(a);
-      out.push({k:w,a,b:dayShift(a,6),lab:w.replace(/^20/,'\u2019')}); }
-  } else {
-    for(let a='2025-12-01'; a<=t; a=clMonthStart(a,1)){
-      const x=new Date(a+'T00:00:00Z');
-      out.push({k:a.slice(0,7),a,b:dayShift(clMonthStart(a,1),-1),lab:MONTH2[x.getUTCMonth()]+' '+String(x.getUTCFullYear()).slice(2)}); }
-  }
-  return out;
-}
-function clDefaultSel(P){ const t=istToday(), i=P.findIndex(p=>p.a<=t&&t<=p.b); const j=i>0?i-1:P.length-1; return [j,j]; }
-const CLGM={};   // normalised GM key -> display name (first mixed-case spelling seen)
-function clGmKey(g){ const n0=nrm(g), k=(TEAMMAP&&TEAMMAP.alias[n0])||n0||'(no gm)';
-  if(!CLGM[k]||(CLGM[k]===CLGM[k].toUpperCase()&&g!==g.toUpperCase())) CLGM[k]=g||'(no GM)';
-  return k; }
-const CL_ORDER=['Jivraj K','Pratiksha Y','Roopesh B'];
-const clDays=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000)+1;
 function isoMonday(w){ const [y,k]=w.split('-W').map(Number), j4=new Date(Date.UTC(y,0,4));
   j4.setUTCDate(j4.getUTCDate()-(j4.getUTCDay()||7)+1+7*(k-1)); return j4.toISOString().slice(0,10); }
-// The selected window and the equal-length window just before it, for the change arrows.
-function clWindow(){
-  const y=dayShift(istToday(),-1);
-  let a,b,pa,pb,label;
-  if(clSt.from&&clSt.to){ a=clSt.from; b=clSt.to<y?clSt.to:y; if(a>b) a=b;
-    pb=dayShift(a,-1); pa=dayShift(pb,-(clDays(a,b)-1)); label=null; }
-  else {
-    const P=clPeriods(clSt.lvl); if(!clSt.sel) clSt.sel=clDefaultSel(P);
-    const [i,j]=clSt.sel, n=j-i+1; a=P[i].a; b=P[j].b<y?P[j].b:y; if(a>b) b=a;
-    // compare with the same number of whole periods just before
-    pb=dayShift(a,-1); pa=clSt.lvl==='week'?dayShift(a,-7*n):clMonthStart(a,-n);
-    label=P[i].lab+(n>1?' – '+P[j].lab:'');
-  }
-  return {a,b,pa,pb,len:clDays(a,b),custom:true,label,prevLen:clDays(pa,pb)};
-}
-function clRetention(W){
-  if(!GCGM) return {cur:{cl:{},gm:{}},prev:{cl:{},gm:{}},weeks:[],pending:[]};
-  const mature=Object.keys(GCGM.weeks).filter(w=>GCGM.weeks[w]>3).sort();
-  // cohorts whose W3 fell inside the window: go-live week Monday + 21 days lands in it, so the
-  // retention outcome is measured over the same days as the servicing columns. Only once W3 is complete.
-  const inWin=(w,a,b)=>{const m=dayShift(isoMonday(w),21); return m>=a&&m<=b;};
-  const cur=mature.filter(w=>inWin(w,W.a,W.b)), prev=mature.filter(w=>inWin(w,W.pa,W.pb));
-  const pending=Object.keys(GCGM.weeks).filter(w=>GCGM.weeks[w]<=3&&inWin(w,W.a,W.b)).sort();
-  const roll=(rows,keyOf,weeks)=>{const s=new Set(weeks),o={};
-    rows.forEach(r=>{if(!s.has(r[0])) return; const k=keyOf(r[1]); if(!k) return;
-      const a=o[k]||(o[k]={n:0,r:0}); a.n+=r[2]; a.r+=r[5];});   // r[5] = retained at W3
-    return o;};
-  const byCl=w=>roll(GCGM.gc,g=>clOf(g,''),w);
-  const byGm=w=>roll(GCGM.gm,g=>clOf('',g)?clGmKey(g):'',w);
-  return {weeks:cur, pending, cur:{cl:byCl(cur),gm:byGm(cur)}, prev:{cl:byCl(prev),gm:byGm(prev)}};
-}
-function clSla(W){
-  const R=gcR(); if(!R||!TSLA) return {cur:{cl:{},gm:{}},prev:{cl:{},gm:{}}};
-  const win=(a,b)=>{const s=new Set(); TSLA.days.forEach((d,i)=>{if(d>=a&&d<=b) s.add(i);}); return s;};
-  const roll=days=>{const o={cl:{},gm:{}};
-    R.rows.forEach(r=>{ if(!days.has(r[0])||!R.cls[r[2]]) return;
-      [['cl',R.cls[r[2]]],['gm',clGmKey(R.gms[r[2]]||'')]].forEach(([lv,k])=>{
-        const a=o[lv][k]||(o[lv][k]={due:0,on:0,stuck:0,calls:0,conn:0,sc:0,q:0,gcs:new Set(),cl:R.cls[r[2]]});
-        a.due+=r[4]+r[5]+r[6]; a.on+=r[4]; a.stuck+=r[6]; a.calls+=r[9]; a.conn+=r[10];
-        a.sc+=r[11]; a.q+=r[12]+r[13]+r[14]; a.gcs.add(r[2]);});});
-    return o;};
-  return {cur:roll(win(W.a,W.b)), prev:TSLA.days[0]<=W.pa?roll(win(W.pa,W.pb)):{cl:{},gm:{}},
-          from:TSLA.days[0], short:TSLA.days[0]>W.a};
-}
-function clPrelive(W){
-  if(!PRELIVE) return {cur:{cl:{},gm:{}},prev:{cl:{},gm:{}}};
-  const e=dayShift(istToday(),-2), b=W.b<e?W.b:e;   // the newest two days read low
-  const roll=(a,b2)=>{const o={cl:{},gm:{}};
-    PRELIVE.rows.forEach(r=>{const day=PRELIVE.days[r[0]]; if(day<a||day>b2) return;
-      const cl=clOf(PRELIVE.gcs[r[1]],PRELIVE.gms[r[2]]); if(!cl) return;
-      [['cl',cl],['gm',clGmKey(PRELIVE.gms[r[2]]==='(no GM)'?'':PRELIVE.gms[r[2]])]].forEach(([lv,k])=>{
-        const x=o[lv][k]||(o[lv][k]={gl:0,sj:0,cl}); x.gl+=r[3]; x.sj+=r[5];});});
-    return o;};
-  // with a preset the range is shifted to end at D-2 so it keeps its full length
-  const a=W.custom?W.a:dayShift(e,-(W.len-1)), bb=W.custom?b:e;
-  const pb=dayShift(a,-1), pa=dayShift(pb,-(clDays(a,bb)-1));
-  return {cur:roll(a,bb), prev:PRELIVE.days[0]<=pa?roll(pa,pb):{cl:{},gm:{}},
-          a, b:bb, from:PRELIVE.days[0], short:PRELIVE.days[0]>a};
-}
-function clDelta(c,p,minN){ // percentage-point change, only when both sides have a usable base
-  if(c==null||p==null) return '';
-  const v=100*(c-p); if(Math.abs(v)<0.5) return '<span class="cldl">±0</span>';
-  return '<span class="cldl '+(v>0?'up':'dn')+'">'+(v>0?'▲':'▼')+Math.abs(v).toFixed(0)+'</span>';
-}
-function clRows(level, keys, RET, SLA, PL){
-  return keys.map(k=>{
-    const rc=RET.cur[level][k], rp=RET.prev[level][k], sc=SLA.cur[level][k], sp=SLA.prev[level][k],
-          pc=PL.cur[level][k], pp=PL.prev[level][k];
-    const rate=(a,num,den,min)=>a&&a[den]>=min?a[num]/a[den]:null;
-    return {k,
-      ret:rate(rc,'r','n',5), retP:rate(rp,'r','n',5), retN:rc?rc.n:0,
-      adh:rate(sc,'on','due',10), adhP:rate(sp,'on','due',10), due:sc?sc.due:0, stuck:sc?sc.stuck:0,
-      gcs:sc?sc.gcs.size:0, conn:rate(sc,'conn','calls',10), q:sc&&sc.sc?Math.round(sc.q/(3*sc.sc)):null, nq:sc?sc.sc:0,
-      pl:rate(pc,'sj','gl',10), plP:rate(pp,'sj','gl',10), plN:pc?pc.gl:0};
-  });
-}
-function clCell(v,col,delta,sub){
-  if(v==null) return '<td class="num"><span style="color:var(--faint)">—</span></td>';
-  return '<td class="num"><b style="color:'+col+'">'+(100*v).toFixed(0)+'%</b>'+(delta||'')+
-    (sub!=null?'<div class="clsub">'+sub+'</div>':'')+'</td>';
-}
-function buildClsc(){
-  const foot=document.getElementById('clFoot');
-  if(!TEAMMAP){ foot.textContent='team_mapping.json did not load, so there is no CL to group by.'; return; }
-  const W=clWindow();
-  clPaintPeriods();
-  document.getElementById('clFrom').value=W.a; document.getElementById('clTo').value=W.b;
-  const RET=clRetention(W), SLA=clSla(W), PL=clPrelive(W);
-  const cls=[...new Set([...Object.keys(RET.cur.cl),...Object.keys(SLA.cur.cl),...Object.keys(PL.cur.cl)])].filter(clShown)
-    .sort((a,b)=>(CL_ORDER.indexOf(a)+1||99)-(CL_ORDER.indexOf(b)+1||99)||a.localeCompare(b));
-  // each GM sits under ONE CL: the sheet's CL for that GM's GCs; a GM the sheet does not know
-  // goes where most of its rows' CLs point. Its row still shows all of its own numbers.
-  const home={}, votes={};
-  [SLA.cur.gm,PL.cur.gm].forEach(o=>Object.entries(o).forEach(([g,a])=>{
-    const v=votes[g]||(votes[g]={}); v[a.cl]=(v[a.cl]||0)+(a.due||a.gl||1);}));
-  new Set([...Object.keys(SLA.cur.gm),...Object.keys(RET.cur.gm),...Object.keys(PL.cur.gm)]).forEach(g=>{
-    const s=TEAMMAP.gmCl[TEAMMAP.alias[g]||g];
-    home[g]=s||Object.entries(votes[g]||{}).sort((x,y)=>y[1]-x[1]).map(x=>x[0])[0]||clOf('',CLGM[g]);
-  });
-  const gmsOf=cl=>Object.keys(home).filter(g=>home[g]===cl);
-  const rowHtml=(x,isGm,cl)=>{
-    const nGm=isGm?'':gmsOf(x.k).length;
-    return '<tr class="'+(isGm?'clgm':'clrow'+(clSt.open===x.k?' open':''))+'" data-k="'+esc(x.k)+'">'+
-      '<td>'+(isGm?'<span class="clind">↳</span>':'<span class="clcar">'+(clSt.open===x.k?'▾':'▸')+'</span>')+
-        '<b>'+esc(isGm?(CLGM[x.k]||x.k):x.k)+'</b>'+(isGm?'':' <span class="clsub" style="display:inline">'+nGm+' GMs · '+x.gcs+' GCs</span>')+'</td>'+
-      clCell(x.ret,x.ret==null?'':retColor(x.ret),clDelta(x.ret,x.retP),x.retN+' go-lives')+
-      clCell(x.adh,x.adh==null?'':slaAdhColor(x.adh),clDelta(x.adh,x.adhP),x.due.toLocaleString()+' due')+
-      '<td class="num"'+(x.stuck?' style="color:#C0392B;font-weight:650"':'')+'>'+x.stuck.toLocaleString()+'</td>'+
-      clCell(x.conn,'#3d4036','',null)+
-      '<td class="num">'+(x.q==null?'<span style="color:var(--faint)">—</span>':'<b style="color:'+gcQCol(x.q)+'">'+x.q+'</b><div class="clsub">'+x.nq+' scored</div>')+'</td>'+
-      clCell(x.pl,x.pl==null?'':slaAdhColor(x.pl),clDelta(x.pl,x.plP),x.plN+' go-lives')+'</tr>';
-  };
-  // totals across every CL, from the same rolls so the row is the exact sum
-  const sum=(o)=>Object.values(o).reduce((s,a)=>{Object.keys(a).forEach(k=>{if(typeof a[k]==='number') s[k]=(s[k]||0)+a[k];}); return s;},{});
-  const tot={cl:{'All CLs':sum(clPick(RET.cur.cl))}}, totP={cl:{'All CLs':sum(clPick(RET.prev.cl))}};
-  const sc=sum(clPick(SLA.cur.cl)), sp=sum(clPick(SLA.prev.cl)); sc.gcs={size:Object.values(clPick(SLA.cur.cl)).reduce((s,a)=>s+a.gcs.size,0)};
-  const T=clRows('cl',['All CLs'],{cur:tot,prev:totP},{cur:{cl:{'All CLs':sc}},prev:{cl:{'All CLs':sp}}},
-    {cur:{cl:{'All CLs':sum(clPick(PL.cur.cl))}},prev:{cl:{'All CLs':sum(clPick(PL.prev.cl))}}})[0];
-  let h='<thead><tr><th>CL</th><th class="num">W3 retention</th><th class="num">Task SLA</th><th class="num">Stuck</th>'+
-    '<th class="num">Connect</th><th class="num">Call quality</th><th class="num">Pre-live video</th></tr></thead><tbody>';
-  clRows('cl',cls,RET,SLA,PL).forEach(x=>{
-    h+=rowHtml(x,false);
-    if(clSt.open===x.k){
-      const gms=clRows('gm',gmsOf(x.k),RET,SLA,PL).sort((a,b)=>(a.adh==null?9:a.adh)-(b.adh==null?9:b.adh));
-      gms.forEach(g=>{h+=rowHtml(g,true,x.k);});
-    }
-  });
-  h+='</tbody><tfoot>'+rowHtml(T,false).replace('class="clrow','class="cltot').replace(/<span class="clcar">.<\/span>/,'')
-    .replace(/<span class="clsub" style="display:inline">.*?<\/span>/,'')+'</tfoot>';
-  document.getElementById('clTable').innerHTML=h;
-  document.querySelectorAll('#clTable tr.clrow').forEach(tr=>tr.addEventListener('click',()=>{
-    clSt.open=clSt.open===tr.dataset.k?null:tr.dataset.k; buildClsc();}));
-  const w=RET.weeks, fd=d=>{const x=new Date(d+'T00:00:00Z'); return x.getUTCDate()+' '+MONTH2[x.getUTCMonth()];};
-  const pend=RET.pending||[];
-  foot.innerHTML='<b>Windows</b> &mdash; W3 retention: go-live week'+(w.length>1?'s '+esc(w[0])+'&ndash;'+esc(w[w.length-1]):w.length?' '+esc(w[0]):'s: none')+
-    ' &mdash; the cohorts whose W3 fell in this window, i.e. went live 3 weeks earlier'+(pend.length?'; '+esc(pend.join(', '))+' still in W3 (ends '+fd(dayShift(isoMonday(pend[pend.length-1]),27))+'), not counted yet':'')+
-    ', by the CL of the owning GC; GM rows use the owning GM. '+
-    'Task SLA, stuck, connect and call quality: '+fd(W.a)+'&ndash;'+fd(W.b)+(SLA.short?' (task data starts '+esc(SLA.from)+')':'')+', by each GC&rsquo;s CL today. '+
-    'Pre-live video: go-lives '+(PL.a?fd(PL.a)+'&ndash;'+fd(PL.b):'—')+(PL.short?' (pre-live data only starts '+esc(PL.from)+')':'')+', by the GC/GM assigned at go-live. '+
-    '<b>▲▼</b> = percentage-point change against the '+(W.label?'same number of '+(clSt.lvl==='week'?'weeks':'months')+' just before ('+fd(W.pa)+'&ndash;'+fd(W.pb)+')':W.prevLen+' days before')+'; blank where either side is too thin or the data does not reach back '+
-    '(&lt;5 go-lives, &lt;10 tasks or calls). CL comes from card 12101 (HITS Team Mapping Validation, as of '+esc(TEAMMAP.fetched||'—')+'). '+
-    'Only the three CLs are shown and All CLs is their sum; go-lives whose owning GC sits outside them (or who had no GC) are left out. '+
-    'Click a CL to see its GMs, worst task SLA first.';
-}
-// ---- month-wise W1-W7 retention heatmap per CL ----
-// From GCGM.gc ([go-live week, go-live GC, n, r1..r7]) rolled up by the GC's CL and the go-live
-// month. A month's Wk shows only once every go-live week in it has finished week k. Each CL cell
-// is coloured against All CLs for the same month and week; the All CLs table against its own
-// average for that week over the last 6 months that have it.
-function clHeatData(){
-  if(!GCGM) return null;
-  const M={}, mk=w=>wkMonthKey(w);
-  GCGM.gc.forEach(r=>{ const cl=clOf(r[1],''); if(!clShown(cl)) return; const m=mk(r[0]); if(!m) return;
-    const o=M[m]||(M[m]={m,lab:wkMonthLabel(r[0]),weeks:new Set(),by:{}});
-    o.weeks.add(r[0]);
-    [cl,'All CLs'].forEach(k=>{ const a=o.by[k]||(o.by[k]={n:0,r:[0,0,0,0,0,0,0]}); a.n+=r[2]; for(let w=0;w<7;w++) a.r[w]+=r[3+w]; }); });
-  const per=Object.values(M).sort((a,b)=>a.m-b.m);
-  per.forEach(o=>{ o.mat=[1,2,3,4,5,6,7].map(k=>[...o.weeks].every(w=>GCGM.weeks[w]>k)); });
-  const cls=[...new Set(per.flatMap(o=>Object.keys(o.by)))].filter(k=>k!=='All CLs')
-    .sort((a,b)=>(CL_ORDER.indexOf(a)+1||99)-(CL_ORDER.indexOf(b)+1||99)||a.localeCompare(b));
-  return {per,cls};
-}
-function buildClHeat(){
-  const D=clHeatData(), el=document.getElementById('clHeat');
-  if(!D||!D.per.length){ el.innerHTML=''; document.getElementById('clHeatFoot').textContent='No go-live GC data in this snapshot.'; return; }
-  const {per,cls}=D, keys=['All CLs'].concat(cls);
-  if(!keys.includes(clSt.hm)) clSt.hm='All CLs';
-  const selEl=document.getElementById('clHmSel');
-  selEl.innerHTML=keys.map(k=>'<button type="button" data-v="'+esc(k)+'"'+(k===clSt.hm?' class="on"':'')+'>'+esc(k)+'</button>').join('');
-  selEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ clSt.hm=b.dataset.v; buildClHeat(); }));
-  // All-CLs benchmark per week: pooled over the latest 6 months that are mature for that week
-  const bench=[0,1,2,3,4,5,6].map(w=>{ let n=0,r=0;
-    per.filter(o=>o.mat[w]).slice(-6).forEach(o=>{ const a=o.by['All CLs']; n+=a.n; r+=a.r[w]; }); return n?r/n:null; });
-  const tone=(d,n)=>n<MIX_MIN_N||d==null?'c-g':d>=0.05?'c-s':d>=-0.03?'c-o':d>=-0.08?'c-w':'c-x';
-  el.innerHTML=[clSt.hm].map(k=>{
-    let h='<div><div class="tablewrap hmwrap"><table class="hm"><thead><tr><th>Go-live month</th><th>Go-lives</th>'+
-      [1,2,3,4,5,6,7].map(w=>'<th>W'+w+'</th>').join('')+'</tr></thead><tbody>';
-    [...per].reverse().forEach(o=>{ const a=o.by[k]; if(!a||!a.n) return;
-      h+='<tr><td class="co">'+esc(o.lab)+'</td><td class="n">'+a.n+'</td>';
-      let prev=null;
-      for(let w=0;w<7;w++){
-        if(!o.mat[w]){ h+='<td class="na">&mdash;</td>'; prev=null; continue; }
-        const v=a.r[w]/a.n, all=o.by['All CLs'], ref=k==='All CLs'?bench[w]:all.r[w]/all.n, c=tone(ref==null?null:v-ref,a.n);
-        const arr=prev==null||Math.abs(v-prev)<0.005?'':v>prev?'<sup class="up">&#9650;</sup>':'<sup class="dn">&#9660;</sup>';
-        h+='<td class="'+c+'" title="'+esc(k+' · '+o.lab+' · W'+(w+1)+': '+a.r[w]+' of '+a.n+' retained'+
-          (ref!=null?' · '+(k==='All CLs'?'6-month average ':'All CLs ')+(100*ref).toFixed(1)+'%':'')+' · arrow = vs W'+w)+'">'+
-          (100*v).toFixed(0)+'%'+arr+(c==='c-w'||c==='c-x'?'<span class="dot">&#9679;</span>':'')+'</td>';
-        prev=v; }
-      h+='</tr>'; });
-    return h+'</tbody></table></div></div>'; }).join('');
-  document.getElementById('clHeatFoot').innerHTML=
-    '<b>Retention</b> = marketing spend &ge; &#8377;3,000 in that week after go-live (go-live = first ISO week over &#8377;1,000, HIT, Dec 2025 onward), '+
-    'by the CL of the owning GC; All CLs is the three CLs together (go-lives without an owning GC, or outside the three CLs, are not counted). '+
-    'Months follow the go-live ISO week. &mdash; = some go-live week in that month has not finished that week yet. '+
-    '<b>Colour</b>: a CL against All CLs for the same month and week, and All CLs against its own average for that week over the last 6 months that have it &mdash; '+
-    'Strong &ge; +5 pp, On track &minus;3 to +5 pp, Warning &minus;8 to &minus;3 pp, Off track below &minus;8 pp; grey = under '+MIX_MIN_N+' go-lives. '+
-    '<b>Arrows</b> compare with the previous week in the same row. Unlike the table above, this does not follow the date window.';
-}
-document.getElementById('clHmCsv').addEventListener('click',()=>{
-  const D=clHeatData(); if(!D) return; const q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
-  const out=[['cl','golive_month','go_lives','week','retained','retention_pct','mature'].join(',')];
-  D.cls.concat(['All CLs']).forEach(k=>D.per.forEach(o=>{ const a=o.by[k]; if(!a) return;
-    for(let w=0;w<7;w++) out.push([k,o.lab,a.n,'W'+(w+1),a.r[w],(100*a.r[w]/a.n).toFixed(1),o.mat[w]?1:0].map(q).join(',')); }));
-  saveCsv('cl_monthly_w1_w7_retention.csv', out.join('\n'));
-});
-function clCsv(){
-  const W=clWindow(), RET=clRetention(W), SLA=clSla(W), PL=clPrelive(W), q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
-  const f=v=>v==null?'':(100*v).toFixed(1);
-  const out=[['level','name','cl','w3_golives','w3_retention_pct','w3_retention_prev_pct','tasks_due','task_sla_pct','task_sla_prev_pct','stuck',
-    'connect_pct','call_quality','scored_calls','prelive_golives','prelive_pct','prelive_prev_pct'].join(',')];
-  const cls=[...new Set(Object.keys(SLA.cur.cl).concat(Object.keys(RET.cur.cl)))].filter(clShown);
-  const push=(lv,x,cl)=>out.push([lv,x.k,cl,x.retN,f(x.ret),f(x.retP),x.due,f(x.adh),f(x.adhP),x.stuck,f(x.conn),x.q,x.nq,x.plN,f(x.pl),f(x.plP)].map(q).join(','));
-  clRows('cl',cls,RET,SLA,PL).forEach(x=>push('CL',x,x.k));
-  const gms=[...new Set(Object.keys(SLA.cur.gm).concat(Object.keys(RET.cur.gm)))];
-  clRows('gm',gms,RET,SLA,PL).forEach(x=>{ const cl=(SLA.cur.gm[x.k]&&SLA.cur.gm[x.k].cl)||clOf('',CLGM[x.k]);
-    if(clShown(cl)) push('GM',{...x,k:CLGM[x.k]||x.k},cl); });
-  saveCsv('cl_scorecard_'+W.a+'_to_'+W.b+'.csv',out.join('\n'));
-}
-
-// period chips: click = that period; shift-click = every period from the last click to this one
-function clPaintPeriods(){
-  document.querySelectorAll('#clLvl button').forEach(b=>b.classList.toggle('on',b.dataset.v===clSt.lvl));
-  const P=clPeriods(clSt.lvl), t=istToday(), custom=!!(clSt.from&&clSt.to), [i,j]=clSt.sel||[-1,-1];
-  const el=document.getElementById('clPer'); el.innerHTML='';
-  P.forEach((p,k)=>{ const c=document.createElement('span'); c.className='wkchip'+(!custom&&k>=i&&k<=j?' on':'');
-    c.textContent=p.lab+(p.a<=t&&t<=p.b?' (so far)':''); c.title=p.a+' to '+p.b+' · shift-click to select a range';
-    c.addEventListener('click',e=>{ clSt.from=clSt.to='';
-      if(e.shiftKey&&clSt.anchor!=null){ clSt.sel=[Math.min(clSt.anchor,k),Math.max(clSt.anchor,k)]; }
-      else { clSt.sel=[k,k]; clSt.anchor=k; }
-      buildClsc(); });
-    el.appendChild(c); });
-  document.getElementById('clPerHint').textContent=custom?'Custom range in use — click a '+(clSt.lvl==='week'?'week':'month')+' to go back':'Shift-click to select a range';
-}
-document.querySelectorAll('#clLvl button').forEach(b=>b.addEventListener('click',()=>{
-  if(clSt.lvl===b.dataset.v&&!(clSt.from&&clSt.to)) return;
-  clSt.lvl=b.dataset.v; clSt.sel=null; clSt.anchor=null; clSt.from=clSt.to=''; buildClsc(); }));
-['clFrom','clTo'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
-  const f=document.getElementById('clFrom').value, t=document.getElementById('clTo').value;
-  if(f&&t){ clSt.from=f<=t?f:t; clSt.to=f<=t?t:f; buildClsc(); }}));
-document.getElementById('clCsvBtn').addEventListener('click',clCsv);
 
 // ================= TAB: GC task SLA & call quality (console) =================
 // Rows are [day, task, person, created, on_time, late, stuck, pending, overMin,
@@ -4931,7 +4564,7 @@ function gcReportInner(){
     return v.length?v[Math.floor(v.length/2)]:null;})();
   const sub = gcGrp()
     ? sel.members.size+' GCs · '+[...sel.members].slice(0,3).map(i=>esc(R.people[i])).join(', ')+(sel.members.size>3?' +'+(sel.members.size-3):'')
-    : 'Reports to '+esc(R.gms[sel.k]||'(no GM)')+' · CL '+esc(R.cls[sel.k])+
+    : 'Reports to '+esc(R.gms[sel.k]||'(no GM)')+
       (R.gmsrc&&R.gmsrc[sel.k]==='none'?'<span class="gcinf">not on card 12101</span>':'')+
       ' · '+esc((R.cats&&R.cats[sel.k])||'Unmapped');
   el.innerHTML=`
@@ -5059,7 +4692,6 @@ function plFillSelects(){
     .map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
   document.getElementById('plGc').innerHTML=opt(PRELIVE.gcs,'All GCs');
   document.getElementById('plGm').innerHTML=opt(PRELIVE.gms,'All GMs');
-  document.getElementById('plCl').innerHTML=opt(PRELIVE.rows.map(r=>plClOf(r[1],r[2])).filter(Boolean),'All CLs');
 }
 function plPickFrom(k){
   // what a click on row/bar k selects for the seller table
@@ -5170,12 +4802,12 @@ function buildPlSellers(){
     return '<span class="pill" style="background:'+c+';min-width:0">'+(s[6]?'Yes':'No')+'</span> <span style="color:var(--muted);font-size:11px">'+st+'</span>';};
   const lag=s=>{if(!s[9]) return '—'; const d=Math.round((new Date(P.days[s[2]])-new Date(s[9]))/86400000);
     return d===0?'same day':d>0?d+'d before':(-d)+'d after';};
-  let h='<thead><tr><th>Seller ID</th><th>Seller</th><th>Go-live</th><th>GC</th><th>GM</th><th>CL</th>'+
+  let h='<thead><tr><th>Seller ID</th><th>Seller</th><th>Go-live</th><th>GC</th><th>GM</th>'+
     '<th>Video call</th><th>Call date</th><th>Call vs go-live</th><th>First link</th><th class="num">Sessions</th><th>POC joined</th>'+
     '<th class="num">Call length</th><th class="num">Call quality</th></tr></thead><tbody>';
   L.forEach(s=>{
     h+='<tr><td style="font-family:ui-monospace,monospace;font-size:11.5px">'+esc(s[0])+'</td><td>'+esc(s[1]||'(unnamed)')+
-      '</td><td>'+P.days[s[2]]+'</td><td>'+esc(P.gcs[s[3]])+'</td><td>'+esc(P.gms[s[4]])+'</td><td>'+esc(plClOf(s[3],s[4]))+
+      '</td><td>'+P.days[s[2]]+'</td><td>'+esc(P.gcs[s[3]])+'</td><td>'+esc(P.gms[s[4]])+
       '</td><td>'+pill(s)+'</td><td>'+(s[9]||'—')+'</td><td>'+lag(s)+'</td><td>'+(s[8]||'—')+
       '</td><td class="num">'+s[5]+'</td><td>'+(s[7]?'Yes':'—')+'</td>'+
       '<td class="num">'+plMin(s[10]?s[11]/s[10]/60:null)+'</td>'+
@@ -5185,8 +4817,8 @@ function buildPlSellers(){
 }
 function plSellersCsv(){
   const P=PRELIVE, q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
-  const out=[['seller_id','seller','golive_date','gc','gm','cl','video_call','status','call_date','first_link_date','sessions','poc_joined','calls','avg_call_min','scored_calls','avg_call_quality'].join(',')];
-  plSellerList().forEach(s=>out.push([s[0],s[1],P.days[s[2]],P.gcs[s[3]],P.gms[s[4]],plClOf(s[3],s[4]),s[6]?'Y':'N',plStatus(s),s[9],s[8],s[5],s[7]?'Y':'N',
+  const out=[['seller_id','seller','golive_date','gc','gm','video_call','status','call_date','first_link_date','sessions','poc_joined','calls','avg_call_min','scored_calls','avg_call_quality'].join(',')];
+  plSellerList().forEach(s=>out.push([s[0],s[1],P.days[s[2]],P.gcs[s[3]],P.gms[s[4]],s[6]?'Y':'N',plStatus(s),s[9],s[8],s[5],s[7]?'Y':'N',
     s[10]||0,s[10]?(s[11]/s[10]/60).toFixed(1):'',s[12]||0,s[12]?(s[13]/s[12]).toFixed(1):''].map(q).join(',')));
   saveCsv('prelive_sellers.csv',out.join('\n'));
 }
@@ -5409,17 +5041,16 @@ function buildTrendDuration(){
 }
 function trDownload(){
   const {labels,series}=trAgg(), q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
-  const out=[['team','cl','gm','gc','period','task_type','due','on_time','adherence_pct'].join(',')];
+  const out=[['team','gm','gc','period','task_type','due','on_time','adherence_pct'].join(',')];
   series.forEach((by,t)=>labels.forEach(k=>{const a=by.get(k); if(!a||!a.due) return;
-    out.push([trSt.team||'all',trSt.cl||'all',trSt.gm||'all',trSt.gc||'all',k,t,a.due,a.on,
+    out.push([trSt.team||'all',trSt.gm||'all',trSt.gc||'all',k,t,a.due,a.on,
               (100*a.on/a.due).toFixed(1)].map(q).join(','));}));
   saveCsv('sla_adherence_'+trSt.grain+'.csv',out.join('\n'));
 }
 function initTrendControls(){
   const R=gcR(); if(!R) return;
   const teamSel=document.getElementById('trTeam'),
-        gmSel=document.getElementById('trGm'), gcSel=document.getElementById('trGc'),
-        clSel=document.getElementById('trCl');
+        gmSel=document.getElementById('trGm'), gcSel=document.getElementById('trGc');
   // every person carries a team and a GM, so the three selects cascade:
   // team narrows the GM list, and team+GM narrow the GC list
   const P=R.people.map((p,i)=>({p, gm:R.gms[i]||'(no GM)', cl:R.cls[i], team:(R.cats&&R.cats[i])||'Unmapped'}));
@@ -5430,12 +5061,7 @@ function initTrendControls(){
     teams.map(t=>'<option value="'+esc(t)+'">'+esc(t)+' ('+counts[t]+')</option>').join('');
   const fill=()=>{
     const inTeam0=P.filter(x=>!trSt.team||x.team===trSt.team);
-    const cls=[...new Set(inTeam0.map(x=>x.cl))].filter(Boolean).sort();
-    clSel.innerHTML='<option value="">All CLs</option>'+
-      cls.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
-    if(trSt.cl && !cls.includes(trSt.cl)) trSt.cl='';
-    clSel.value=trSt.cl;
-    const inTeam=inTeam0.filter(x=>!trSt.cl||x.cl===trSt.cl);
+    const inTeam=inTeam0;
     const gms=[...new Set(inTeam.map(x=>x.gm))].sort();
     gmSel.innerHTML='<option value="">All GMs</option>'+
       gms.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');
@@ -5449,7 +5075,6 @@ function initTrendControls(){
   };
   fill();
   teamSel.addEventListener('change',e=>{trSt.team=e.target.value; fill(); buildTrend(); buildTrendQuality(); buildTrendDuration();});
-  clSel.addEventListener('change',e=>{trSt.cl=e.target.value; fill(); buildTrend(); buildTrendQuality(); buildTrendDuration();});
   gmSel.addEventListener('change',e=>{trSt.gm=e.target.value; fill(); buildTrend(); buildTrendQuality(); buildTrendDuration();});
   gcSel.addEventListener('change',e=>{trSt.gc=e.target.value; buildTrend(); buildTrendQuality(); buildTrendDuration();});
   document.getElementById('trReset').addEventListener('click',()=>{
@@ -5476,7 +5101,6 @@ function initTrendControls(){
     plSt.over=b.dataset.o; plSt.pick=null; buildPrelive();}));
   document.getElementById('plGc').addEventListener('change',e=>{plSt.gc=e.target.value; plSt.pick=null; buildPrelive();});
   document.getElementById('plGm').addEventListener('change',e=>{plSt.gm=e.target.value; plSt.pick=null; buildPrelive();});
-  document.getElementById('plCl').addEventListener('change',e=>{plSt.cl=e.target.value; plSt.pick=null; buildPrelive();});
   document.getElementById('plSClose').addEventListener('click',()=>{plSt.pick=null; buildPlSellers();});
   document.getElementById('plSCsv').addEventListener('click',plSellersCsv);
   document.getElementById('plMin').addEventListener('change',e=>{plSt.min=e.target.checked; buildPrelive();});
@@ -5540,7 +5164,7 @@ function gcFoot(R){
     `<b>Call quality</b> is per call and shown at whatever sample exists &mdash; n is printed beside every figure. `+
     `A call scores only when accuracy, satisfaction and tonality are all present; tonality alone is recorded far more often. `+
     `Calls are held for 35 days, so a window reaching before <b>${callCut}</b> shows SLA without quality. `+
-    `<b>GM, team and CL</b> come from card 12101 (HITS Team Mapping Validation &ndash; Rolling), matched on the GC&rsquo;s workboard user id. A GC who is not on it reads <b>Unmapped</b> &mdash; no inferred GM &mdash; so a gap in the card shows up here rather than being papered over.`;
+    `<b>GM and team</b> come from card 12101 (HITS Team Mapping Validation &ndash; Rolling), matched on the GC&rsquo;s workboard user id. A GC who is not on it reads <b>Unmapped</b> &mdash; no inferred GM &mdash; so a gap in the card shows up here rather than being papered over.`;
 }
 function gcDownload(){
   const R=gcR(); if(!R) return;
