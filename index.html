@@ -133,7 +133,6 @@
   .tab[data-view="curve"]   {--t:#eef4fc;--tA:#d6e6f8;--tI:#1d4f86;}
   .tab[data-view="offers"]  {--t:#fdf1ea;--tA:#f9dccb;--tI:#94451c;}
   .tab[data-view="ramp"]    {--t:#eef5f0;--tA:#d6e8dc;--tI:#1b5c3e;}
-  .tab[data-view="clsc"]    {--t:#edf6ef;--tA:#d3ebda;--tI:#24613d;}
   .tab[data-view="gcgm"]    {--t:#f4effb;--tA:#e3d8f4;--tI:#5b3a8c;}
   .tab[data-view="unassign"]{--t:#fdf8e6;--tA:#f6e9b8;--tI:#7a5b0c;}
   .tab[data-view="slaGC"]   {--t:#ebf6f6;--tA:#cfeaea;--tI:#1d6363;}
@@ -593,7 +592,7 @@
         <div class="gcgm-detail" id="gcDetail"></div>
       </div>
       <div class="gcgm-panel">
-        <div class="gcgm-head"><span>By go-live GM — low retention first</span><span class="gcgm-ctl"><select id="gmSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
+        <div class="gcgm-head"><span title="The GM the owning GC reports to today (live mapping), not the GM at go-live">By GM of the owning GC — low retention first</span><span class="gcgm-ctl"><select id="gmSel"></select><button type="button" class="gcexp gcgm-exp">Expand &#8599;</button></span></div>
         <div class="tablewrap"><table class="rank"><thead><tr class="g1"><th rowspan="2">#</th><th rowspan="2">GM</th><th class="num" rowspan="2">Go-lives</th><th rowspan="2" class="retc">Retention</th><th class="num grp" colspan="2" title="GC calls per STOPPED seller (no &#8377;100+ spend day in the last 7 days), counting only calls after that seller&rsquo;s last spend date">GC calls after last spend <span class="sub">per stopped seller</span></th><th class="num grp" colspan="4" title="All GC calls to these sellers in the last 7 full days, as totals and per seller (total ÷ go-lives in this row)">GC calls, last 7 days <span class="sub">total &middot; per seller</span></th><th class="num" rowspan="2" title="median lifetime marketing spend">Med spend</th></tr><tr class="g2"><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl">Attempts</th><th class="num">Connects</th><th class="num gl2">Att. / seller</th><th class="num">Conn. / seller</th></tr></thead><tbody id="gmRows"></tbody></table></div>
         <div class="gcgm-detail" id="gmDetail"></div>
       </div>
@@ -3424,7 +3423,7 @@ function renderSellerPanel(){
   const hasSt=all.some(x=>x.astat||x.istat);
   document.querySelectorAll('#spTable .spst').forEach(c=>c.style.display=hasSt?'':'none');
   const withOpen=out.filter(x=>x.nPend>0).length;
-  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet, and the GM is always that GC's manager on it. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
+  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet; the GM is whom that owning GC reports to TODAY in the live mapping (the GM most of their sellers sit under on the latest snapshot), so a GC and their GM always agree. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
   panel.style.display='block';
 }
 document.getElementById('spCsv').addEventListener('click',()=>{

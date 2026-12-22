@@ -488,7 +488,7 @@ eff0 AS (
   FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
     LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
     LEFT JOIN pocst st ON st.seller_id=m.seller_id LEFT JOIN curgc c ON c.seller_id=m.seller_id),
-eff AS (
+eff_base AS (
   SELECT e.seller_id,
     CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN e.w3_gc
          WHEN rg.gc_id IS NOT NULL THEN e.gl_gc
@@ -506,6 +506,26 @@ eff AS (
   LEFT JOIN roster rw ON rw.gc_id=e.w3_gc
   LEFT JOIN roster rg ON rg.gc_id=e.gl_gc
   LEFT JOIN roster rn ON rn.gc_id=e.now_gc),
+-- GM = whom the OWNING GC reports to TODAY (owner, 2026-12-22): the seller stays with its W3 owner,
+-- but that GC is shown under their current GM, not the GM the Team structure sheet had on 14 Dec.
+-- One GM per GC -- the GM most of that GC's sellers sit under on the latest complete snapshot day
+-- (today's rows can be partial) -- so a GC and their manager can never disagree. First run moved
+-- Mohd Asif (42 of 42 sellers under Vipin Gautam; the sheet still said Mohammed Moin). Shown with
+-- the roster's spelling when the GM is on it, else the users name; no snapshot row -> roster GM.
+gcgm_now AS (
+  SELECT gcid, ARRAY_AGG(gmid ORDER BY n DESC, gmid LIMIT 1)[OFFSET(0)] gmid FROM (
+    SELECT gcid, gmid, COUNT(*) n FROM pocsnap
+    WHERE d = (SELECT MAX(d) FROM pocsnap WHERE d < CURRENT_DATE()) AND gcid IS NOT NULL AND gmid IS NOT NULL
+    GROUP BY 1,2) GROUP BY 1),
+gmroster AS (SELECT * FROM UNNEST(__GMROSTER__)),
+eff AS (
+  SELECT b.* REPLACE(COALESCE(gr.nm,
+           NULLIF(TRIM(CONCAT(COALESCE(gu.first_name,''),' ',COALESCE(gu.last_name,''))),''),
+           b.gm_nm) AS gm_nm)
+  FROM eff_base b
+  LEFT JOIN gcgm_now g ON g.gcid=b.gc_id
+  LEFT JOIN gmroster gr ON gr.gm_id=g.gmid
+  LEFT JOIN nushop.users gu ON gu._id=g.gmid),
 wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=1,v.marketing_spend,0)) s1, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=2,v.marketing_spend,0)) s2,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=3,v.marketing_spend,0)) s3, SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=4,v.marketing_spend,0)) s4,
@@ -635,7 +655,7 @@ eff0 AS (
   FROM mygl m LEFT JOIN gl ON gl.seller_id=m.seller_id
     LEFT JOIN poc_gc0 g0 ON g0.seller_id=m.seller_id LEFT JOIN poc_gc3 g3 ON g3.seller_id=m.seller_id
     LEFT JOIN pocst st ON st.seller_id=m.seller_id LEFT JOIN curgc c ON c.seller_id=m.seller_id),
-eff AS (
+eff_base AS (
   SELECT e.seller_id,
     CASE WHEN e.handed AND rw.gc_id IS NOT NULL THEN e.w3_gc
          WHEN rg.gc_id IS NOT NULL THEN e.gl_gc
@@ -653,6 +673,26 @@ eff AS (
   LEFT JOIN roster rw ON rw.gc_id=e.w3_gc
   LEFT JOIN roster rg ON rg.gc_id=e.gl_gc
   LEFT JOIN roster rn ON rn.gc_id=e.now_gc),
+-- GM = whom the OWNING GC reports to TODAY (owner, 2026-12-22): the seller stays with its W3 owner,
+-- but that GC is shown under their current GM, not the GM the Team structure sheet had on 14 Dec.
+-- One GM per GC -- the GM most of that GC's sellers sit under on the latest complete snapshot day
+-- (today's rows can be partial) -- so a GC and their manager can never disagree. First run moved
+-- Mohd Asif (42 of 42 sellers under Vipin Gautam; the sheet still said Mohammed Moin). Shown with
+-- the roster's spelling when the GM is on it, else the users name; no snapshot row -> roster GM.
+gcgm_now AS (
+  SELECT gcid, ARRAY_AGG(gmid ORDER BY n DESC, gmid LIMIT 1)[OFFSET(0)] gmid FROM (
+    SELECT gcid, gmid, COUNT(*) n FROM pocsnap
+    WHERE d = (SELECT MAX(d) FROM pocsnap WHERE d < CURRENT_DATE()) AND gcid IS NOT NULL AND gmid IS NOT NULL
+    GROUP BY 1,2) GROUP BY 1),
+gmroster AS (SELECT * FROM UNNEST(__GMROSTER__)),
+eff AS (
+  SELECT b.* REPLACE(COALESCE(gr.nm,
+           NULLIF(TRIM(CONCAT(COALESCE(gu.first_name,''),' ',COALESCE(gu.last_name,''))),''),
+           b.gm_nm) AS gm_nm)
+  FROM eff_base b
+  LEFT JOIN gcgm_now g ON g.gcid=b.gc_id
+  LEFT JOIN gmroster gr ON gr.gm_id=g.gmid
+  LEFT JOIN nushop.users gu ON gu._id=g.gmid),
 tasks AS (
   SELECT DISTINCT t.id, t.seller_id, t.type, t.sub_type, t.status, DATE(t.created_at,'Asia/Kolkata') cdate,
     -- GC / GM / KAE membership: see GC_IDS and the role constants above main() (owner, 2026-11-19)
@@ -2542,6 +2582,11 @@ def _sq(v):
     return "'" + str(v).replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
+# GM id -> the spelling the page already uses for that GM (the sheet's), for the current-GM step above
+GMROSTER = ("[" + ",".join(
+    "STRUCT(%s AS gm_id,%s AS nm)" % (_sq(p["id"]), _sq(p.get("sheet_name") or p["name"]))
+    for p in ROSTER_GM.values()) + "]")
+
 ROSTER = ("[" + ",".join(
     "STRUCT(%s AS gc_id,%s AS nm,%s AS gm)" % (_sq(p["id"]), _sq(p["name"]), _sq(p["gm"]))
     for p in ROSTER_GC.values()) + "]")
@@ -2554,7 +2599,8 @@ GC_IDS = f"""(SELECT user_id FROM `blitzscale-prod-project.csv_upload.core_gc_ma
 for _k, _v in list(globals().items()):
     if isinstance(_v, str) and "__" in _v and _k.isupper():
         globals()[_k] = (_v.replace("__GC_IDS__", GC_IDS).replace("__GM_ROLES__", GM_ROLES)
-                           .replace("__KAE_ROLES__", KAE_ROLES).replace("__ROSTER__", ROSTER))
+                           .replace("__KAE_ROLES__", KAE_ROLES).replace("__ROSTER__", ROSTER)
+                           .replace("__GMROSTER__", GMROSTER))
 
 
 # Coverage audit, every refresh: who has HIT tasks in the last 7 days but is either a GC with no
