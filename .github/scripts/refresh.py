@@ -533,13 +533,22 @@ wk AS (SELECT m.seller_id, m.gw, DATE_DIFF(CURRENT_DATE(), m.gd, ISOWEEK) we,
    SUM(IF(DATE_DIFF(v.start_date,m.gd,ISOWEEK)=7,v.marketing_spend,0)) s7
    FROM mygl m JOIN nushop.gc_view_3 v ON v.seller_id=m.seller_id GROUP BY 1,2,3),
 enr AS (SELECT w.gw, w.we, IF(w.s1>=3000,1,0) r1,IF(w.s2>=3000,1,0) r2,IF(w.s3>=3000,1,0) r3,IF(w.s4>=3000,1,0) r4,IF(w.s5>=3000,1,0) r5,IF(w.s6>=3000,1,0) r6,IF(w.s7>=3000,1,0) r7,
-   eff.gc_nm gc, eff.gm_nm gm
+   -- '~none' = no owning GC on the roster (go-live GC left, nobody on the roster holds the seller
+   -- today). Kept as its own row so each week's go-lives add up to the cohort (Offers tab) count.
+   COALESCE(eff.gc_nm,'~none') gc, COALESCE(eff.gm_nm,'~none') gm
    FROM wk w LEFT JOIN eff ON eff.seller_id=w.seller_id)
 SELECT gw, MAX(we) we, 'GC' role, gc name, COUNT(*) n, SUM(r1) r1,SUM(r2) r2,SUM(r3) r3,SUM(r4) r4,SUM(r5) r5,SUM(r6) r6,SUM(r7) r7 FROM enr WHERE gc IS NOT NULL GROUP BY gw,gc
 UNION ALL
 SELECT gw, MAX(we) we, 'GM' role, gm name, COUNT(*) n, SUM(r1),SUM(r2),SUM(r3),SUM(r4),SUM(r5),SUM(r6),SUM(r7) FROM enr WHERE gm IS NOT NULL GROUP BY gw,gm
 ORDER BY role, gw, name
 """
+
+
+# Go-lives with no owning GC on the roster (owner, 2026-12-22). Until then they were dropped, so the
+# GC & GM tab's go-lives per week fell short of the Offers tab's (2026-W47: 187 vs 232). index.html
+# shows them as an unranked last row under these exact names.
+NO_OWNER_GC = "No current GC"
+NO_OWNER_GM = "No current GM"
 
 
 def parse_gcgm(csv_text):
@@ -551,7 +560,10 @@ def parse_gcgm(csv_text):
             weeks[gw] = int(r["we"])
         except (TypeError, ValueError):
             continue
-        rec = [gw, (r["name"] or "").strip(), int(r["n"])] + [int(r["r%d" % k]) for k in range(1, 8)]
+        nm = (r["name"] or "").strip()
+        if nm == "~none":
+            nm = NO_OWNER_GC if r["role"] == "GC" else NO_OWNER_GM
+        rec = [gw, nm, int(r["n"])] + [int(r["r%d" % k]) for k in range(1, 8)]
         (gc if r["role"] == "GC" else gm).append(rec)
     return {"weeks": weeks, "gc": gc, "gm": gm}
 
@@ -779,6 +791,51 @@ spend AS (
   SELECT m.seller_id, SUM(v.marketing_spend) lifetime_spend
   FROM mygl m JOIN nushop.gc_view_3 v ON v.seller_id = m.seller_id
   GROUP BY 1),
+-- Churn request (owner, 2026-12-22). nushop.sellers keeps saying hit/kickstarter until the AM closes
+-- the account, so a seller who has asked to leave looked live (6afd72e85c8e3aba378e75b8: close-account
+-- request raised 11 Dec, re-raised 21 Dec, still pending with the AM). Latest request from go-live on;
+-- pending = in process, completed = FnF settled; 'closed' = the request was dropped, so not flagged.
+churnreq AS (
+  SELECT t.seller_id, ARRAY_AGG(STRUCT(t.status, t.cdate) ORDER BY t.cdate DESC, t.status='pending' DESC LIMIT 1)[OFFSET(0)] c
+  FROM mygl m JOIN tasks t ON t.seller_id=m.seller_id
+  WHERE (t.sub_type='close_account_churn_request_fnf_settlement'
+         OR t.type IN ('gc_seller_requested_churn','gm_seller_requested_churn','kam_seller_requested_churn'))
+    AND t.cdate >= m.gd
+  GROUP BY 1),
+-- Meta daily budget set today, as card 17671 computes it: campaign budgets + ad-set budgets of the same
+-- campaign, lowest-cost (no-cap) bidding only, ad accounts with Rs100+ spend in the last 30 days, at
+-- the latest hourly snapshot (IST :00 = UTC :30). UTC today only: the refresh runs after 05:30 IST.
+valid_aa AS (
+  SELECT facebook_ad_account_id FROM `fb_marketings.fb_marketing_insights`
+  WHERE DATE(spend_date) BETWEEN CURRENT_DATE('Asia/Kolkata') - 30 AND CURRENT_DATE('Asia/Kolkata') AND breakdown_key IS NULL
+  GROUP BY 1 HAVING SUM(spend) >= 100),
+bud_c AS (
+  SELECT seller_id, scheduled_hour h, CAST(campaign_id AS STRING) campaign_id, SUM(daily_budget)/100 budget
+  FROM `fb_marketings.fb_campaign_budgets`
+  WHERE DATE(scheduled_hour) = CURRENT_DATE() AND EXTRACT(MINUTE FROM scheduled_hour) = 30
+    AND (bid_strategy = 'LOWEST_COST_WITHOUT_CAP' OR bid_strategy IS NULL)
+    AND facebook_ad_account_id IN (SELECT facebook_ad_account_id FROM valid_aa)
+  GROUP BY 1,2,3),
+bud_a AS (
+  SELECT seller_id, scheduled_hour h, CAST(campaign_id AS STRING) campaign_id, SUM(daily_budget)/100 budget
+  FROM `fb_marketings.fb_campaign_adsets_budget`
+  WHERE DATE(scheduled_hour) = CURRENT_DATE() AND EXTRACT(MINUTE FROM scheduled_hour) = 30
+    AND (bid_strategy = 'LOWEST_COST_WITHOUT_CAP' OR bid_strategy IS NULL)
+    AND facebook_ad_account_id IN (SELECT facebook_ad_account_id FROM valid_aa)
+  GROUP BY 1,2,3),
+bud_h AS (SELECT c.seller_id, c.h, SUM(c.budget) + COALESCE(SUM(a.budget),0) budget
+  FROM bud_c c LEFT JOIN bud_a a USING(seller_id, h, campaign_id) GROUP BY 1,2),
+budget AS (SELECT seller_id, ARRAY_AGG(STRUCT(budget, h) ORDER BY h DESC LIMIT 1)[OFFSET(0)] b FROM bud_h GROUP BY 1),
+-- Remaining ad-account balance (card 3539): latest snapshot per ad account; only PREPAID accounts
+-- (funding_source_details_type = 20) hold a balance -- for card / credit-line accounts it is a bill.
+adbal AS (
+  SELECT seller_id,
+    SUM(IF(funding_source_details_type=20, balance, NULL)) prepaid_bal,
+    COUNTIF(funding_source_details_type=20) n_prepaid,
+    STRING_AGG(DISTINCT IF(funding_source_details_type=20, NULL, funding_source_type)) other_fund
+  FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY seller_id, facebook_ad_account_id ORDER BY created_at DESC) rn
+        FROM `fb_marketings.fb_ad_accounts_balances` WHERE DATE(created_at) >= CURRENT_DATE() - 1)
+  WHERE rn = 1 GROUP BY 1),
 sos AS (SELECT m.seller_id, COUNT(*) n_sos, SUBSTR(ANY_VALUE(r.comment),0,110) sos_text
   FROM mygl m JOIN nushop.seller_app_requests r ON r.seller_id=m.seller_id
   WHERE r.request_type IN ('sos','leadership_escalation')
@@ -804,7 +861,10 @@ SELECT m.seller_id,
   FORMAT_DATE('%Y-%m-%d', lastsp.last_spend) last_spend,
   COALESCE(calls.n_att_after,0) n_att_after, COALESCE(calls.n_conn_after,0) n_conn_after,
   COALESCE(calls.n_att_7d,0) n_att_7d, COALESCE(calls.n_conn_7d,0) n_conn_7d,
-  COALESCE(sel.seller_account_status,'') account_status, COALESCE(sel.seller_internal_status,'') internal_status
+  COALESCE(sel.seller_account_status,'') account_status, COALESCE(sel.seller_internal_status,'') internal_status,
+  CAST(ROUND(budget.b.budget) AS INT64) daily_budget, FORMAT_TIMESTAMP('%H:%M', budget.b.h, 'Asia/Kolkata') budget_at,
+  CAST(ROUND(adbal.prepaid_bal) AS INT64) prepaid_bal, COALESCE(adbal.n_prepaid,0) n_prepaid, COALESCE(adbal.other_fund,'') other_fund,
+  IF(churnreq.c.status IN ('pending','completed'), CONCAT(churnreq.c.status,'|',FORMAT_DATE('%Y-%m-%d',churnreq.c.cdate)), '') churn_req
 FROM mygl m
 LEFT JOIN eff ON eff.seller_id=m.seller_id
 LEFT JOIN nushop.sellers sel ON sel._id=m.seller_id
@@ -815,6 +875,9 @@ LEFT JOIN sos ON sos.seller_id=m.seller_id
 LEFT JOIN calls ON calls.seller_id=m.seller_id
 LEFT JOIN spend ON spend.seller_id=m.seller_id
 LEFT JOIN lastsp ON lastsp.seller_id=m.seller_id
+LEFT JOIN churnreq ON churnreq.seller_id=m.seller_id
+LEFT JOIN budget ON budget.seller_id=m.seller_id
+LEFT JOIN adbal ON adbal.seller_id=m.seller_id
 ORDER BY m.seller_id
 """
 
@@ -824,7 +887,10 @@ def parse_gcgms(csv_text):
     [seller, gcIdx, gmIdx, nBlock, nBlockPending, ops, nSos, sosText, nAll, sellerName,
      nCalls, nConnected, lifetimeSpend, lastSpend 'YYYY-MM-DD' or '',
      attAfterLastSpend, connAfterLastSpend, att7d, conn7d, accountStatus, internalStatus,
-     goliveGcIdx, gcMoved, goliveGmIdx, gcRedistributed]
+     goliveGcIdx, gcMoved, goliveGmIdx, gcRedistributed,
+     dailyBudget|None, budgetAt 'HH:MM' IST, prepaidBalance|None, nPrepaidAccounts, otherFunding,
+     churnRequest 'pending|YYYY-MM-DD' / 'completed|YYYY-MM-DD' / '']
+    gcIdx = gmIdx = -1 is a go-live with no owning GC on the roster (shown as "No current GC").
     The two statuses are nushop.sellers' seller_account_status / seller_internal_status today.
     gcMoved=1 means the W3 owner is not the go-live GC (internal handover between W0 and W3).
     gcIdx/gmIdx are always the OWNER -- the pair the retention counts against -- so nothing
@@ -846,8 +912,12 @@ def parse_gcgms(csv_text):
     for r in rows:
         gc, gm = ni(r.get("owner_gc")), ni(r.get("owner_gm"))
         glgc, glgm = ni(r.get("golive_gc")), ni(r.get("golive_gm"))
-        if gc < 0 and gm < 0:
-            continue                      # not selectable by GC or GM
+        def gn(k):                        # int or None (blank = no data)
+            v = (r.get(k) or "").strip()
+            try:
+                return int(float(v)) if v else None
+            except ValueError:
+                return None
         def gi(k):
             try:
                 return int(float(r.get(k) or 0))
@@ -860,7 +930,9 @@ def parse_gcgms(csv_text):
                     (r.get("last_spend") or "").strip(),
                     gi("n_att_after"), gi("n_conn_after"), gi("n_att_7d"), gi("n_conn_7d"),
                     (r.get("account_status") or "").strip(), (r.get("internal_status") or "").strip(),
-                    glgc, gi("gc_moved"), glgm, gi("gc_redist")])
+                    glgc, gi("gc_moved"), glgm, gi("gc_redist"),
+                    gn("daily_budget"), (r.get("budget_at") or "").strip(), gn("prepaid_bal"), gi("n_prepaid"),
+                    (r.get("other_fund") or "").strip()[:40], (r.get("churn_req") or "").strip()])
     return {"names": names, "rows": out}
 
 
@@ -1982,7 +2054,8 @@ def prelive_by_golive(pl, gcgms):
     # r[20]/r[22] are the GO-LIVE pair. r[1]/r[2] are the W3 owner, which is not what a
     # pre-live call belongs to: only the go-live GC can have made it.
     gl = {r[0]: (nm[r[20]] if len(r) > 20 and r[20] >= 0 else None,
-                 nm[r[22]] if len(r) > 22 and r[22] >= 0 else None) for r in gcgms["rows"]}
+                 nm[r[22]] if len(r) > 22 and r[22] >= 0 else None) for r in gcgms["rows"]
+          if r[1] >= 0 or r[2] >= 0}       # unowned go-lives were never in this map; keep pre-live as it was
     gcs, gms, ci, mi = [], [], {}, {}
 
     def idx(v, arr, m):

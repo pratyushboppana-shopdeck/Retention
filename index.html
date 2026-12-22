@@ -291,6 +291,7 @@
   .flag.ret{background:#dff0e5;color:#1d6b43;} .flag.nr{background:#f8dfdb;color:#b5372a;} .flag.so{background:#fdf0e0;color:#a2611a;}
   .flag.act{background:#dff0e5;color:#1d6b43;} .flag.slow{background:#fdf3e0;color:#9a6512;} .flag.pau{background:#f8dfdb;color:#b5372a;} .flag.none{background:#efeee8;color:#6f7268;}
   .flag.st{background:#eef0f6;color:#3b4766;font-weight:600;}
+  tr.nocur td{color:var(--muted);font-style:italic;border-top:1px dashed var(--line,#ddd);cursor:pointer;}
   details.defs{margin:4px 0 6px;font-size:12.5px;}
   details.defs>summary{cursor:pointer;font-weight:600;color:var(--accent);user-select:none;}
   details.defs>summary:hover{text-decoration:underline;}
@@ -613,7 +614,7 @@
       <div class="dist" id="spDist"></div>
       <div class="tablewrap" style="max-height:420px">
         <table class="sellers" id="spTable">
-          <thead><tr><th>#</th><th>Seller</th><th>Seller ID</th><th>GC</th><th>Go-live wk</th><th id="spOutTh">Outcome</th><th title="From the last day with Rs 100+ spend: Active = within 2 days, Slowing = 3-7 days ago, Paused = more than 7 days ago">Spend status</th><th class="spst">Account status</th><th class="spst">Internal status</th><th class="num" id="spWkTh" title="Marketing spend in the selected retention week (the calendar ISO week shown under it). Ongoing week = spend so far, with the gap to Rs 3,000.">Week spend</th><th>Last spend</th><th class="num" title="GC calls to the seller after their last spend date &mdash; attempts &middot; connects">GC calls after last spend</th><th class="num" title="GC calls in the last 7 full days &mdash; attempts &middot; connects">GC calls, last 7 days</th><th class="num">Lifetime spend</th><th>Reason bucket</th><th>Open pointers (pending / total)</th><th>SOS</th></tr></thead>
+          <thead><tr><th>#</th><th>Seller</th><th>Seller ID</th><th>GC</th><th>Go-live wk</th><th id="spOutTh">Outcome</th><th title="From the last day with Rs 100+ spend: Active = within 2 days, Slowing = 3-7 days ago, Paused = more than 7 days ago">Spend status</th><th class="spst">Account status</th><th class="spst">Internal status</th><th class="num" id="spWkTh" title="Marketing spend in the selected retention week (the calendar ISO week shown under it). Ongoing week = spend so far, with the gap to Rs 3,000.">Week spend</th><th>Last spend</th><th class="num" title="GC calls to the seller after their last spend date &mdash; attempts &middot; connects">GC calls after last spend</th><th class="num" title="GC calls in the last 7 full days &mdash; attempts &middot; connects">GC calls, last 7 days</th><th class="num">Lifetime spend</th><th class="num" title="Meta daily budget set today across the seller's active ad accounts (campaign + ad-set budgets, card 17671), at the latest hourly snapshot">Daily budget</th><th class="num" title="Remaining balance on the seller's PREPAID Meta ad accounts (card 3539, funding type 20). Card / credit-line accounts carry a bill, not a balance, and show their type instead.">Ad a/c balance</th><th>Reason bucket</th><th>Open pointers (pending / total)</th><th>SOS</th></tr></thead>
           <tbody id="spRows"></tbody>
         </table>
       </div>
@@ -1427,7 +1428,10 @@ async function load(){
         astat:r[18]||'',istat:r[19]||'',
         // gc/gm are always the OWNER the retention counts against. r[20]/r[22] keep the pair
         // that took the seller live; moved=1 when the two differ (handover between W0 and W3).
-        prevGc:(r[20]>=0?nm[r[20]]:null),moved:!!r[21],redist:!!r[23]};});
+        prevGc:(r[20]>=0?nm[r[20]]:null),moved:!!r[21],redist:!!r[23],
+        // no owning GC on the roster: go-live GC left and nobody on it holds the seller today
+        noOwner:r[1]<0&&r[2]<0,
+        budget:r[24]??null,budAt:r[25]||'',bal:r[26]??null,nPre:r[27]||0,fund:r[28]||'',churn:r[29]||''};});
       GCGMS=by; GMINF=null;
     }
     DIAGBY={}; (window.DIAG||[]).forEach(d=>{DIAGBY[d.s]=d;});
@@ -3205,7 +3209,7 @@ function gcgmStats(){
     if(!gcgmSel.weeks.has(d.w)) continue;
     if(!gcgmWkOk(d.w)) continue;                       // that week must be mature for Wm (or ongoing)
     const notRet=(d.sp[gcgmM(d.w)-1]||0)<3000;
-    bump(out.gc,g.gc,g,notRet); bump(out.gm,g.gm,g,notRet);
+    bump(out.gc,ownerOf(g,'gc'),g,notRet); bump(out.gm,ownerOf(g,'gm'),g,notRet);
     const cl=clOf(g.gc,''); if(cl) bump(out.cl,cl,g,notRet);
   }
   for(const k of ['gc','gm','cl']) for(const nm in out[k]){
@@ -3220,6 +3224,11 @@ function gcgmStats(){
   }
   return (GCGMSTATS=out);
 }
+// Go-lives with no owning GC on the roster: refresh.py names their row exactly so (NO_OWNER_GC/GM).
+// They are listed last, unranked, so each week's go-lives add up to the cohort -- the Offers tab count.
+const NOGC='No current GC', NOGM='No current GM';
+const isNoOwner=n=>n===NOGC||n===NOGM;
+const ownerOf=(g,k)=>g[k]||(g.noOwner?(k==='gc'?NOGC:NOGM):null);
 // ALL-CAPS roster names read as shouting next to everyone else; display them in title case.
 // Matching and selection still use the raw name.
 const niceName=n=>(n&&n===n.toUpperCase()&&/[A-Z]{3}/.test(n))?n.toLowerCase().replace(/(^|[\s.'-])\p{L}/gu,c=>c.toUpperCase()):n;
@@ -3237,7 +3246,8 @@ function renderRank(rows, tbodyId, detailId, sel, selEl, opt){
   const selName=gcgmSel[sel]||'All';
   if(selEl.value!==selName) selEl.value=selName;
   // keep the full ranking visible even when one person is selected (just highlight them)
-  let shown=list.filter(x=>x.n>=(minN?5:1) || x.name===selName);
+  const noneRow=list.find(x=>isNoOwner(x.name));
+  let shown=list.filter(x=>!isNoOwner(x.name)&&(x.n>=(minN?5:1) || x.name===selName));
   shown.sort((a,b)=>a.p-b.p || b.n-a.n);
   const tb=document.getElementById(tbodyId); tb.innerHTML='';
   const bag=gcgmStats()[sel]||{};
@@ -3278,13 +3288,21 @@ function renderRank(rows, tbodyId, detailId, sel, selEl, opt){
     // clicking a row selects that person; GC and GM are alternate views, so pick one at a time
     tr.addEventListener('click',()=>{gcgmPick(sel,(gcgmSel[sel]===x.name)?'All':x.name);});
     tb.appendChild(tr);});
+  if(noneRow){ const x=noneRow, tr=document.createElement('tr');
+    tr.className='nocur'+(x.name===selName?' sel':'');
+    tr.title='Go-lives whose go-live GC has left the roster and who no roster GC holds today (now in hypercare, revival, self-serve, churned…). Not ranked, but counted in Overall so the go-lives match the Offers tab. Click to list them.';
+    tr.innerHTML=`<td class="rk">—</td><td class="nm">${esc(x.name)}</td><td class="num">${x.n}</td>`+retCell(x.p)+statCells(bag[x.name]);
+    tr.addEventListener('click',()=>{gcgmPick(sel,(gcgmSel[sel]===x.name)?'All':x.name);});
+    tb.appendChild(tr); }
   // detail: W1-W7 for the selected one
   const det=document.getElementById(detailId);
   const selRow=shown.find(x=>x.name===selName);
   if(selName!=='All' && selRow){const x=selRow;
     det.innerHTML='W1&ndash;W7 retention: '+x.rr.map((c,k)=>'W'+(k+1)+' '+(x.mn?(100*c/x.mn).toFixed(0):'0')+'%').join(' &middot; ')+' &nbsp;(n='+x.mn+')';
   } else det.textContent='';
-  return {n_people:list.length, tot:list.reduce((s,x)=>s+x.n,0), ret:list.reduce((s,x)=>s+x.p*x.n,0)};
+  const own=list.filter(x=>!isNoOwner(x.name));
+  return {n_people:own.length, tot:own.reduce((s,x)=>s+x.n,0), ret:own.reduce((s,x)=>s+x.p*x.n,0),
+          none:noneRow?noneRow.n:0};
 }
 function renderGcgm(){
   if(!GCGM) return;
@@ -3313,7 +3331,7 @@ function renderGcgm(){
   const cohN=cohRows.length||[...gcgmSel.weeks].filter(w=>gcgmWkOk(w)).reduce((s,w)=>s+((window.COHORTN||{})[w]||0),0);
   const cohPct=cohRows.length?(100*cohRet/cohRows.length).toFixed(1):overall;
   const head=cohRows.length?`${cohPct}% (${cohRet} of ${cohN})`:`${overall}%`;
-  const tail=gcAgg.tot?` · the tables below cover the ${gcAgg.tot} with an owning GC${cohN?` (${(100*gcAgg.tot/cohN).toFixed(0)}%)`:''}, who retain at ${overall}%`:'';
+  const tail=gcAgg.tot?` · ${gcAgg.tot} sit with a current GC, who retain at ${overall}%${gcAgg.none?`; the other ${gcAgg.none} have no current GC (last row)`:''}`:'';
   document.getElementById('gcgmSummary').textContent=(gcgmSel.metric
     ? `${nWk} mature week(s)${nLive?` + ${nLive} ongoing (W${gcgmSel.metric} spend so far)`:''} selected · overall W${gcgmSel.metric} retention ${head}${tail}`
     : `This week: ${nLive} go-live week(s), each at the week it is in now (spend so far) · retained so far ${head}${tail}`);
@@ -3360,14 +3378,15 @@ function renderSellerPanel(){
   const all=[];
   for(const sid in GCGMS){
     const g=GCGMS[sid];
-    if(gcName!=='All' && g.gc!==gcName) continue;
-    if(gmName!=='All' && g.gm!==gmName) continue;
+    if(gcName!=='All' && ownerOf(g,'gc')!==gcName) continue;
+    if(gmName!=='All' && ownerOf(g,'gm')!==gmName) continue;
     if(clName!=='All' && clOf(g.gc,'')!==clName) continue;
     const d=DIAGBY[sid]; if(!d) continue;                       // needs spend/bucket detail
     if(!gcgmSel.weeks.has(d.w)) continue;                        // selected go-live weeks only
     if(!gcgmWkOk(d.w)) continue;                                 // mature, or ongoing if included
     const m=gcgmM(d.w), wsp=d.sp[m-1]||0, live=gcgmOngoing(d.w), ret=wsp>=3000;
-    all.push({sid,w:d.w,b:d.b,m,wsp,live,ret,cw:isoWeekAdd(d.w,m),act:spActivity(g),...g});
+    all.push({sid,w:d.w,b:d.b,m,wsp,live,ret,cw:isoWeekAdd(d.w,m),act:spActivity(g),...g,
+      sysIstat:g.istat, istat:g.churn?(g.churn.startsWith('completed')?'churned (FnF settled)':'churn requested'):g.istat});
   }
   // internal-status filter options come from the sellers in view
   const stats=[...new Set(all.map(x=>x.istat).filter(Boolean))].sort();
@@ -3406,31 +3425,41 @@ function renderSellerPanel(){
   const outcome=x=>x.ret?`<span class="flag ret">${x.live?'Retained so far':'Retained'}</span>`:
     x.live?'<span class="flag so">Below ₹3k so far</span>':'<span class="flag nr">Not retained</span>';
   const stCell=v=>v?`<span class="flag st">${esc(v)}</span>`:'<span style="color:var(--faint)">—</span>';
+  // churn request beats the system status: nushop.sellers says hit/kickstarter until the AM closes the account
+  const churnCell=x=>{const [st,d]=x.churn.split('|'), dd=d?(+d.slice(8))+' '+MON3[+d.slice(5,7)-1]:'';
+    return `<span class="flag nr" title="Close-account / churn request raised ${esc(d)} — ${st==='completed'?'FnF settled':'still pending'}. System status: ${esc(x.astat)} / ${esc(x.sysIstat||'—')}">${st==='completed'?'Churned':'Churn requested'} ${esc(dd)}</span>`;};
+  const balCell=x=>x.nPre?(x.bal<0?'<span style="color:#C0392B">':'<span>')+'\u20B9'+Math.round(x.bal).toLocaleString('en-IN')+'</span>'
+    :x.fund?'<span style="color:var(--muted);font-size:11px">'+esc(x.fund.replace('Hybrid & Postpaid','Postpaid'))+'</span>':'—';
+  const balTitle=x=>x.nPre?'Remaining balance on '+x.nPre+' prepaid Meta ad account'+(x.nPre>1?'s':'')+' (card 3539, latest hourly snapshot)'+(x.fund?' · also has '+esc(x.fund)+' accounts':'')
+    :x.fund?'No prepaid ad account — '+esc(x.fund)+' accounts carry a bill, not a balance':'no Meta ad account balance on record';
   document.getElementById('spRows').innerHTML=out.map((x,i)=>
     `<tr><td>${i+1}</td><td class="snm" title="${esc(x.sname||'')}">${esc(x.sname||'—')}</td>`+
     `<td><code style="font-size:11px">${esc(x.sid)}</code></td>`+
-    `<td>${esc(x.gc||'—')}${(x.moved||x.redist)&&x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="${x.redist?'The go-live GC has left the roster; the seller was redistributed, so the outcome counts against whoever holds them now':'Handed over between W0 and W3 — the W3 outcome counts against the GC holding the seller at W3, not the one who took them live'}">&larr; from ${esc(x.prevGc)}${x.redist?' (left)':''}</span>`:''}</td><td>${esc(x.w)}</td>`+
+    `<td>${x.noOwner?'<span style="color:var(--muted)">'+NOGC+'</span>'+(x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="go-live GC, no longer on the roster">went live with ${esc(x.prevGc)} (left)</span>`:''):esc(x.gc||'—')}${!x.noOwner&&(x.moved||x.redist)&&x.prevGc?`<br><span style="font-size:10.5px;color:var(--muted)" title="${x.redist?'The go-live GC has left the roster; the seller was redistributed, so the outcome counts against whoever holds them now':'Handed over between W0 and W3 — the W3 outcome counts against the GC holding the seller at W3, not the one who took them live'}">&larr; from ${esc(x.prevGc)}${x.redist?' (left)':''}</span>`:''}</td><td>${esc(x.w)}</td>`+
     `<td>${outcome(x)}</td><td><span class="flag ${SP_ACT_CLS[x.act]}">${x.act}</span></td>`+
-    `<td class="spst">${stCell(x.astat)}</td><td class="spst">${stCell(x.istat)}</td>`+
+    `<td class="spst">${stCell(x.astat)}</td><td class="spst">${x.churn?churnCell(x):stCell(x.istat)}</td>`+
     `<td class="num" title="${esc(x.cw)}${x.live&&!x.ret?' (ongoing) · spend so far · ₹'+(3000-x.wsp).toLocaleString()+' short of 3k':''}">\u20B9${Math.round(x.wsp).toLocaleString('en-IN')}`+
     `<br><span style="font-size:10.5px;color:${x.live&&!x.ret?'#BA7517':'var(--faint)'}">${m?'':'W'+x.m+' · '}${esc(x.cw.replace(/^20/,'’'))}${x.live&&!x.ret?' · so far, \u20B9'+Math.round(3000-x.wsp).toLocaleString('en-IN')+' to go':''}</span></td>`+
     `<td title="${esc(x.lastSp||'')}">${x.lastSp?esc(fmtLastSp(x)):'—'}</td>`+
     `<td class="num" title="after ${esc(x.lastSp||'—')}: ${x.attA} attempted, ${x.connA} connected">${x.attA} &middot; ${x.connA}</td>`+
     `<td class="num" title="last 7 days: ${x.att7} attempted, ${x.conn7} connected">${x.att7} &middot; ${x.conn7}</td>`+
-    `<td class="num">${fmtMoney(x.spend)}</td><td>${x.ret?'<span style="color:var(--faint)">—</span>':esc(B[x.b]||'—')}</td>`+
+    `<td class="num">${fmtMoney(x.spend)}</td>`+
+    `<td class="num" title="${x.budget!=null?'Meta daily budget set today at '+esc(x.budAt)+' IST (card 17671)':'no budget on a Meta ad account with ₹100+ spend in the last 30 days'}">${x.budget!=null?'\u20B9'+x.budget.toLocaleString('en-IN'):'—'}</td>`+
+    `<td class="num" title="${balTitle(x)}">${balCell(x)}</td>`+
+    `<td>${x.ret?'<span style="color:var(--faint)">—</span>':esc(B[x.b]||'—')}</td>`+
     `<td class="ops">${x.nOpen?`<b>${x.nPend}</b> pending / ${x.nOpen} blocking${x.nAll>x.nOpen?` <span style="color:var(--faint)">(+${x.nAll-x.nOpen} internal)</span>`:''}<br>`:''}${fmtOps(x.ops)}</td>`+
     `<td>${x.nSos?`<span class="sostag" title="${esc(x.sos)}">SOS ×${x.nSos}</span>`:'—'}</td></tr>`).join('');
   const hasSt=all.some(x=>x.astat||x.istat);
   document.querySelectorAll('#spTable .spst').forEach(c=>c.style.display=hasSt?'':'none');
   const withOpen=out.filter(x=>x.nPend>0).length;
-  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet; the GM is whom that owning GC reports to TODAY in the live mapping (the GM most of their sellers sit under on the latest snapshot), so a GC and their GM always agree. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
+  document.getElementById('spNote').textContent=`Retention counts against the GC who OWNS the seller at W3, resolved in this order: the GC holding them at W3 if they were handed over between W0 and W3; else the go-live GC; else — if that GC has left the roster — whoever holds the seller today ("← from … (left)"). The roster is the Team structure sheet; the GM is whom that owning GC reports to TODAY in the live mapping (the GM most of their sellers sit under on the latest snapshot), so a GC and their GM always agree. Handovers are read from the daily POC snapshot (card 18719), which only carries GC ids from 14 Oct 2026, so earlier go-live weeks keep their go-live GC. A seller in revival, hypercare, churn or self-serve at W3 is not a handover and stays with the go-live GC. If that go-live GC has since left the roster and no roster GC holds the seller today, the seller is listed under "No current GC" — still counted, so every week's go-lives match the Offers tab. Internal status shows "Churn requested" / "Churned" when the seller has a close-account (FnF) or seller-requested-churn task from go-live on, because the system status stays hit/kickstarter until the account is actually closed. Daily budget = Meta budget set today (card 17671); Ad a/c balance = remaining balance on prepaid Meta ad accounts (card 3539). ${withOpen} of ${out.length} have a PENDING blocker — a dependency on us. Spend status is from the last day with ₹100+ marketing spend (Active ≤2 days ago, Slowing 3–7, Paused >7). Reason bucket is shown only for sellers who did not retain. Open pointers = unresolved tasks (card 10550; status pending/closed) raised from go-live onward, limited to blocking types (ad-account, BM, page, pixel, access, payment, catalogue, shipping, escalations…); internal cadence/automation tasks are counted but not listed.`;
   panel.style.display='block';
 }
 document.getElementById('spCsv').addEventListener('click',()=>{
   if(!SPROWS.length) return; const B=window.BUCKETS||[];
   const q=v=>'"'+(''+(v==null?'':v)).replace(/"/g,'""')+'"';
-  const csv=['seller_name,seller_id,golive_week,retention_week,retention_calendar_week,week_spend,week_in_progress,outcome,spend_status,seller_account_status,seller_internal_status,short_of_3k,reason_bucket,golive_gc,golive_gm,last_spend_date,days_since_last_spend,gc_calls_after_last_spend,gc_connected_after_last_spend,gc_calls_last_7d,gc_connected_last_7d,lifetime_spend,pending_tasks,open_tasks,open_pointers,sos_count,sos_text']
-    .concat(SPROWS.map(x=>[x.sname||'',x.sid,x.w,'W'+x.m,x.cw,x.wsp,x.live?'yes':'no',x.ret?'retained':x.live?'below_3k_so_far':'not_retained',x.act,x.astat||'',x.istat||'',x.ret?0:3000-x.wsp,x.ret?'':B[x.b]||'',x.gc||'',x.gm||'',x.lastSp||'',gcgmDaysSince(x)??'',x.attA,x.connA,x.att7,x.conn7,x.spend||0,
+  const csv=['seller_name,seller_id,golive_week,retention_week,retention_calendar_week,week_spend,week_in_progress,outcome,spend_status,seller_account_status,seller_internal_status,short_of_3k,reason_bucket,owner_gc,owner_gm,last_spend_date,days_since_last_spend,gc_calls_after_last_spend,gc_connected_after_last_spend,gc_calls_last_7d,gc_connected_last_7d,lifetime_spend,daily_budget,prepaid_balance,other_funding,churn_request,pending_tasks,open_tasks,open_pointers,sos_count,sos_text']
+    .concat(SPROWS.map(x=>[x.sname||'',x.sid,x.w,'W'+x.m,x.cw,x.wsp,x.live?'yes':'no',x.ret?'retained':x.live?'below_3k_so_far':'not_retained',x.act,x.astat||'',x.istat||'',x.ret?0:3000-x.wsp,x.ret?'':B[x.b]||'',ownerOf(x,'gc')||'',ownerOf(x,'gm')||'',x.lastSp||'',gcgmDaysSince(x)??'',x.attA,x.connA,x.att7,x.conn7,x.spend||0,x.budget??'',x.nPre?x.bal:'',x.fund,x.churn,
       x.nPend,x.nOpen,x.ops,x.nSos,x.sos].map(q).join(','))).join('\n');
   saveCsv('golive_sellers.csv', csv);
 });
