@@ -1,6 +1,6 @@
 {
  "source": "Metabase card 12101 (HITS Team Mapping Validation - Rolling), written by refresh.py",
- "fetched": "2026-12-25",
+ "fetched": "2026-12-26",
  "note": "active=true rows are the 'Team structure' sheet's current GCs (GC -> GM from the sheet, GM -> CL still from card 12101); the rest are GCs who have left, carried forward so historical go-lives still find a CL.",
  "roles": {
   "Core GC": "Core GC",
